@@ -8,7 +8,7 @@ export default async function Categories() {
   const { categories } = await getSettings();
   return (
     <>
-      <p className="mb-3 text-sm opacity-70">Only empty categories can be deleted. Move their threads first.</p>
+      <p className="mb-3 text-sm opacity-70">Only empty categories can be deleted. Move their threads first. A name is also its URL, so it can’t contain “/” or be All, admin, api, login, new or t.</p>
       {categories.map((c) => (
         <form key={c} action={manageCategory} className="flex flex-wrap items-center gap-3 py-2">
           <input type="hidden" name="name" value={c} />
