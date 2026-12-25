@@ -1,15 +1,7 @@
 @import "tailwindcss";
-
-:root { color-scheme: light dark;
-  --paper: light-dark(#edf1ef, #131b26); --card: light-dark(#fff, #1b2533);
-  --ink: light-dark(#17233a, #e6ecf2); --brand: light-dark(#2f45c5, #9aaaff);
-  --danger: light-dark(#b3261e, #ffb4ab); }
-@theme inline {
-  --color-paper: var(--paper); --color-card: var(--card); --color-ink: var(--ink);
-  --color-brand: var(--brand); --color-danger: var(--danger);
-  --font-sans: var(--font-body), sans-serif;
-}
+:root { color-scheme: light dark; }
+body { background: light-dark(#f3f6f4, #101c19); color: light-dark(#142b25, #e4eee9); }
 @layer components {
-  .field { @apply w-full rounded border border-ink/25 bg-card px-3 py-2; }
-  .btn { @apply rounded bg-brand px-4 py-2 font-semibold text-paper disabled:opacity-50; }
+  .field { @apply w-full rounded border border-current/25 bg-transparent px-3 py-2; }
+  .btn { @apply rounded bg-emerald-800 px-4 py-2 font-semibold text-white disabled:opacity-50; }
 }

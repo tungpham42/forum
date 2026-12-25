@@ -1,11 +1,10 @@
-# Forum
+# Commons forum
 
-1. Firebase console: create a project, enable Authentication (Email/Password and Google) and Firestore.
-2. Copy `.env.example` to `.env.local`. Web config comes from Project settings > General;
-   the client email and private key from Project settings > Service accounts > Generate new private key.
-3. Add your Cloudinary cloud name, API key and secret.
-4. Deploy rules and index: `npx firebase-tools deploy --only firestore --project YOUR_PROJECT_ID`
-5. `npm install && npm run dev` (Node 20.9+), then open http://localhost:3000
+1. Firebase: create a project, add a web app, enable Email/Password and Google sign-in, create a Firestore database.
+2. Project settings > Service accounts: generate a private key.
+3. Cloudinary: copy the cloud name, API key and secret.
+4. `cp .env.example .env.local` and fill it in.
+5. `npx firebase-tools login`, then `npx firebase-tools deploy --only firestore --project YOUR_ID`
+6. `npm install && npm run dev`
 
-To moderate, put your Firebase user UID in `ADMIN_UIDS` (comma-separated).
-When deploying, add your domain under Authentication > Settings > Authorized domains.
+When deploying, set the same variables on your host and add the domain to Firebase Auth's authorized domains.
