@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import SignOut from "@/components/SignOut";
 import { getUser } from "@/lib/session";
@@ -6,8 +7,19 @@ import { getSettings } from "@/lib/settings";
 import { fontHref, themeProps } from "@/lib/theme";
 import "./globals.css";
 
-export async function generateMetadata() {
-  return { title: `${(await getSettings()).title} forum` };
+export async function generateMetadata(): Promise<Metadata> {
+  const { title, description, favicon, ogImage } = await getSettings();
+  return {
+    title: `${title} forum`,
+    description: description || undefined,
+    icons: favicon ? { icon: favicon, apple: favicon } : undefined,
+    openGraph: {
+      type: "website",
+      siteName: `${title} forum`,
+      images: ogImage ? [{ url: ogImage, width: 1200, height: 630 }] : undefined,
+    },
+    twitter: { card: ogImage ? "summary_large_image" : "summary" },
+  };
 }
 
 export default async function Layout({

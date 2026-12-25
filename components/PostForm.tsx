@@ -1,6 +1,7 @@
 "use client";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { State } from "@/app/actions";
+import { uploadImage } from "@/lib/upload";
 
 type Action = (state: State, form: FormData) => Promise<State>;
 
@@ -22,14 +23,7 @@ export default function PostForm({ action, categories }: { action: Action; categ
     if (file.size > 5_000_000) return setUploadError("Choose an image under 5 MB.");
     setUploading(true);
     try {
-      const sign = await fetch("/api/upload", { method: "POST" });
-      if (!sign.ok) throw new Error();
-      const { params, signature, apiKey, cloudName } = await sign.json();
-      const data = new FormData();
-      Object.entries({ ...params, signature, api_key: apiKey, file }).forEach(([k, v]) => data.append(k, v as string | Blob));
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, { method: "POST", body: data });
-      if (!res.ok) throw new Error();
-      setImageUrl((await res.json()).secure_url);
+      setImageUrl(await uploadImage(file));
     } catch {
       setUploadError("The image didn’t upload. Try again.");
     } finally {

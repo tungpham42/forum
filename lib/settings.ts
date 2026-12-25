@@ -11,6 +11,9 @@ export const getSettings = cache(async () => {
   return {
     title: "Commons",
     notice: "",
+    description: "",
+    favicon: "",
+    ogImage: "",
     closed: false,
     bannedWords: [] as string[],
     categories: [...CATEGORIES] as string[],

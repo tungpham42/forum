@@ -99,7 +99,13 @@ export async function resolveReport(form: FormData) {
 
 export async function saveSettings(form: FormData) {
   const me = await requireStaff(true);
+  // images must come from our own Cloudinary account; anything else is cleared
+  const prefix = `https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/`;
+  const image = (k: string) => (text(form, k).startsWith(prefix) ? text(form, k) : "");
   await settingsRef().set({
+    description: text(form, "description").slice(0, 200),
+    favicon: image("favicon"),
+    ogImage: image("ogImage"),
     title: text(form, "title").slice(0, 40) || "Commons",
     notice: text(form, "notice").slice(0, 500),
     closed: form.has("closed"),
