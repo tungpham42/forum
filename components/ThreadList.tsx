@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Query } from "firebase-admin/firestore";
 import { db } from "@/lib/firebase-admin";
 import { getSettings } from "@/lib/settings";
+import { threadPath } from "@/lib/slug";
 
 export default async function ThreadList({ category: c }: { category?: string }) {
   let query: Query = db().collection("threads");
@@ -28,7 +29,7 @@ export default async function ThreadList({ category: c }: { category?: string })
           const t = d.data();
           return (
             <li key={d.id} className="py-4">
-              <Link href={`/t/${d.id}`} className="text-lg font-semibold break-words hover:underline">{t.title}</Link>
+              <Link href={threadPath(d.id, t.slug)} className="text-lg font-semibold break-words hover:underline">{t.title}</Link>
               <p className="text-sm opacity-70">{t.pinned && "Pinned · "}{t.locked && "Locked · "}{t.authorName} in {t.category}, {t.replyCount} {t.replyCount === 1 ? "reply" : "replies"}</p>
             </li>
           );

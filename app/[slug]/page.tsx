@@ -1,10 +1,16 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { cache } from "react";
 import type { DocumentData } from "firebase-admin/firestore";
 import { createReply, deletePost, reportPost } from "@/app/actions";
 import PostForm from "@/components/PostForm";
+import ThreadList from "@/components/ThreadList";
 import { db } from "@/lib/firebase-admin";
 import { getUser } from "@/lib/session";
+import { getSettings } from "@/lib/settings";
+import { claimSlug, slugRef, threadPath } from "@/lib/slug";
+
+export const dynamic = "force-dynamic";
 
 function Post({ p, onDelete, onReport }: { p: DocumentData; onDelete?: () => Promise<void>; onReport?: () => Promise<void> }) {
   return (
@@ -18,12 +24,39 @@ function Post({ p, onDelete, onReport }: { p: DocumentData; onDelete?: () => Pro
   );
 }
 
-export default async function Thread({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+type Props = { params: Promise<{ slug: string }> };
+
+// A root path is a category, a thread slug, or the ID of a thread (old links).
+const resolve = cache(async (param: string) => {
+  const slug = decodeURIComponent(param);
+  const { categories } = await getSettings();
+  if (categories.includes(slug)) return { category: slug };
+  if (slug.includes("/") || /^(\.\.?|__.*__)$/.test(slug)) notFound();
+  const id: string = (await slugRef(slug).get()).data()?.threadId ?? slug;
   const ref = db().collection("threads").doc(id);
-  const [thread, replies, user] = await Promise.all([ref.get(), ref.collection("replies").orderBy("createdAt").limit(200).get(), getUser()]);
+  const thread = await ref.get();
   const t = thread.data();
   if (!t) notFound();
+  if (t.slug !== slug) {
+    // threads posted before slugs existed get one on their first visit
+    const current = t.slug ?? (await claimSlug(ref, t.title, categories, (tx, s) => tx.update(ref, { slug: s })));
+    permanentRedirect(threadPath(id, current));
+  }
+  return { id, ref, t };
+});
+
+export async function generateMetadata({ params }: Props) {
+  const { category, t } = await resolve((await params).slug);
+  const { title } = await getSettings();
+  return t
+    ? { title: `${t.title} | ${title} forum`, description: String(t.body).slice(0, 160) }
+    : { title: `${category} | ${title} forum` };
+}
+
+export default async function Page({ params }: Props) {
+  const { category, id, ref, t } = await resolve((await params).slug);
+  if (!t) return <ThreadList category={category} />;
+  const [replies, user] = await Promise.all([ref.collection("replies").orderBy("createdAt").limit(200).get(), getUser()]);
   return (
     <>
       <h1 className="text-3xl font-bold break-words">{t.title}</h1>

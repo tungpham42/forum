@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/firebase-admin";
 import { getUser } from "@/lib/session";
 import { censor, getSettings } from "@/lib/settings";
+import { claimSlug, threadPath } from "@/lib/slug";
 
 export type State = { error?: string; ok?: number };
 
@@ -32,11 +33,12 @@ export async function createThread(_: State, form: FormData): Promise<State> {
   const category = String(form.get("category"));
   if (!title || title.length > 120) return { error: "Add a title of up to 120 characters." };
   if (!settings.categories.includes(category)) return { error: "Pick a category." };
-  const ref = await db().collection("threads").add({
-    ...post, title, category, replyCount: 0, lastActivityAt: FieldValue.serverTimestamp(),
-  });
+  const ref = db().collection("threads").doc();
+  const slug = await claimSlug(ref, title, settings.categories, (tx, slug) => tx.create(ref, {
+    ...post, title, slug, category, replyCount: 0, lastActivityAt: FieldValue.serverTimestamp(),
+  }));
   revalidatePath("/");
-  redirect(`/t/${ref.id}`);
+  redirect(threadPath(ref.id, slug));
 }
 
 export async function createReply(threadId: string, _: State, form: FormData): Promise<State> {
@@ -49,7 +51,7 @@ export async function createReply(threadId: string, _: State, form: FormData): P
   // update() fails if the thread no longer exists, so the whole batch is rejected
   batch.update(thread, { replyCount: FieldValue.increment(1), lastActivityAt: FieldValue.serverTimestamp() });
   await batch.commit();
-  revalidatePath(`/t/${threadId}`);
+  revalidatePath("/[slug]", "page");
   return { ok: Date.now() };
 }
 
@@ -71,7 +73,7 @@ export async function deletePost(threadId: string, replyId: string | null) {
     batch.delete(target, { exists: true });
     batch.update(thread, { replyCount: FieldValue.increment(-1) });
     await batch.commit();
-    revalidatePath(`/t/${threadId}`);
+    revalidatePath("/[slug]", "page");
   } else {
     await db().recursiveDelete(thread);
     revalidatePath("/");

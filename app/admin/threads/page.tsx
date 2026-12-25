@@ -4,6 +4,7 @@ import Confirm from "@/components/Confirm";
 import { db } from "@/lib/firebase-admin";
 import { requireStaff } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
+import { threadPath } from "@/lib/slug";
 
 export default async function Threads({ searchParams }: { searchParams: Promise<{ before?: string }> }) {
   await requireStaff();
@@ -17,7 +18,7 @@ export default async function Threads({ searchParams }: { searchParams: Promise<
         const t = d.data();
         return (
           <div key={d.id} className="border-b border-current/20 py-3">
-            <Link href={`/t/${d.id}`} className="font-semibold break-words hover:underline">{t.title}</Link>
+            <Link href={threadPath(d.id, t.slug)} className="font-semibold break-words hover:underline">{t.title}</Link>
             <p className="text-sm opacity-70">{t.authorName}, {t.replyCount} replies{t.pinned && ", pinned"}{t.locked && ", locked"}</p>
             <form action={manageThread} className="mt-1 flex flex-wrap gap-3 text-sm">
               <input type="hidden" name="id" value={d.id} />

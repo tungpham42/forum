@@ -16,7 +16,7 @@ export default async function Reports() {
         <p className="my-1 break-words">{r.excerpt}</p>
         <form action={resolveReport} className="flex gap-3 text-sm">
           <input type="hidden" name="id" value={d.id} />
-          <Link href={`/t/${r.threadId}`} className="underline">View thread</Link>
+          <Link href={`/${r.threadId}`} className="underline">View thread</Link>
           <button name="op" value="dismiss">Dismiss</button>
           <Confirm value="remove">Remove post</Confirm>
         </form>
