@@ -3,7 +3,7 @@ import { hue, initial } from "@/lib/look";
 
 type Thread = {
   title: string; authorName: string; category: string; replyCount: number;
-  body?: string; imageUrl?: string; pinned?: boolean; locked?: boolean;
+  body?: string; thumbUrl?: string; imageUrl?: string; pinned?: boolean; locked?: boolean;
 };
 
 export default function ThreadCard({ thread: t, href }: { thread: Thread; href: string }) {
@@ -21,7 +21,8 @@ export default function ThreadCard({ thread: t, href }: { thread: Thread; href: 
           {t.locked && <span className="font-bold">Locked</span>}
         </p>
       </div>
-      {t.imageUrl && <img src={t.imageUrl} alt="" className="thumb" />}
+      {/* imageUrl is from posts made before media moved into the body */}
+      {(t.thumbUrl || t.imageUrl) && <img src={t.thumbUrl || t.imageUrl} alt="" className="thumb" />}
     </li>
   );
 }

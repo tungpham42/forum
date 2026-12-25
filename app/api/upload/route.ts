@@ -7,7 +7,7 @@ export async function POST() {
   const params = {
     timestamp: Math.round(Date.now() / 1000),
     folder: `forum/${user.uid}`,
-    allowed_formats: "jpg,png,webp,gif",
+    allowed_formats: "jpg,png,webp,gif,mp4,webm,mov",
   };
   return Response.json({
     params,

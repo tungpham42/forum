@@ -24,6 +24,7 @@ function Post({ p, onDelete, onReport }: { p: DocumentData; onDelete?: () => Pro
       {p.bodyHtml
         ? <div className="rich mt-3" dangerouslySetInnerHTML={{ __html: p.bodyHtml }} />
         : <p className="mt-3 whitespace-pre-wrap break-words leading-relaxed">{p.body}</p>}
+      {/* posts made before media moved into the body */}
       {p.imageUrl && <img src={p.imageUrl} alt={`Image from ${p.authorName}`} className="mt-3 max-h-96 max-w-full rounded-[min(var(--radius),14px)]" />}
       {(onDelete || onReport) && (
         <footer className="mt-3 flex justify-end gap-2">

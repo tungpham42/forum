@@ -2,36 +2,19 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { State } from "@/app/actions";
 import Editor from "@/components/Editor";
-import { uploadImage } from "@/lib/upload";
 
 type Action = (state: State, form: FormData) => Promise<State>;
 
 export default function PostForm({ action, categories }: { action: Action; categories?: string[] }) {
   const isThread = !!categories;
   const [state, dispatch, pending] = useActionState(action, {});
-  const [imageUrl, setImageUrl] = useState("");
   const [body, setBody] = useState("");
   const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState("");
   const ref = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
-    if (state.ok) { ref.current?.reset(); setImageUrl(""); }
+    if (state.ok) ref.current?.reset();
   }, [state.ok]);
-
-  async function upload(file?: File) {
-    if (!file) return;
-    setUploadError("");
-    if (file.size > 5_000_000) return setUploadError("Choose an image under 5 MB.");
-    setUploading(true);
-    try {
-      setImageUrl(await uploadImage(file));
-    } catch {
-      setUploadError("The image didn’t upload. Try again.");
-    } finally {
-      setUploading(false);
-    }
-  }
 
   return (
     <form ref={ref} className="card space-y-3 p-4 sm:p-5" onSubmit={(e) => {
@@ -45,14 +28,11 @@ export default function PostForm({ action, categories }: { action: Action; categ
           {categories.map((c) => <option key={c}>{c}</option>)}
         </select>
       </>}
-      <Editor onChange={setBody} resetKey={state.ok} />
+      <Editor onChange={setBody} onUploading={setUploading} resetKey={state.ok} />
       <input type="hidden" name="body" value={body} />
-      <input type="hidden" name="imageUrl" value={imageUrl} />
-      <input type="file" accept="image/*" aria-label="Attach image" className="muted block w-full text-sm file:mr-3 file:cursor-pointer file:rounded-(--radius-pill) file:border-[1.5px] file:border-(--line) file:bg-(--surface) file:px-4 file:py-2 file:font-semibold file:text-(--ink)" onChange={(e) => upload(e.target.files?.[0])} />
-      {imageUrl && <img src={imageUrl} alt="Attachment preview" className="max-h-40 rounded-[min(var(--radius),14px)]" />}
-      <p role="alert" className="chip-danger text-sm empty:hidden">{uploadError || state.error}</p>
+      <p role="alert" className="chip-danger text-sm empty:hidden">{state.error}</p>
       <button disabled={pending || uploading || !body} className="btn">
-        {uploading ? "Uploading image" : pending ? "Publishing" : isThread ? "Publish thread" : "Publish reply"}
+        {uploading ? "Uploading media" : pending ? "Publishing" : isThread ? "Publish thread" : "Publish reply"}
       </button>
     </form>
   );

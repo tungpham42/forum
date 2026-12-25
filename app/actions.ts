@@ -17,15 +17,14 @@ async function readPost(form: FormData) {
   const { closed, bannedWords } = await getSettings();
   if (closed && !user.isStaff) return { error: "Posting is closed for now." };
   const input = String(form.get("body") ?? "");
-  const imageUrl = String(form.get("imageUrl") ?? "");
   // the markup has its own, larger cap, checked before any parsing
   if (input.length > 50000) return { error: "That post is too long." };
-  const { body, bodyHtml } = cleanRichText(input, bannedWords);
-  if (!body || body.length > 10000) return { error: "Write between 1 and 10,000 characters." };
-  const prefix = `https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/`;
-  if (imageUrl && !imageUrl.startsWith(prefix)) return { error: "That image isn’t allowed." };
+  const { body, bodyHtml, mediaCount, thumbUrl } = cleanRichText(input, bannedWords);
+  // a post can be media with no words
+  if ((!body && !mediaCount) || body.length > 10000) return { error: "Write between 1 and 10,000 characters, or add an image or video." };
+  if (mediaCount > 10) return { error: "A post can hold up to 10 images and videos." };
   return {
-    post: { body, bodyHtml, imageUrl, authorId: user.uid, authorName: user.name, createdAt: FieldValue.serverTimestamp() },
+    post: { body, bodyHtml, thumbUrl, authorId: user.uid, authorName: user.name, createdAt: FieldValue.serverTimestamp() },
   };
 }
 
@@ -94,6 +93,6 @@ export async function reportPost(threadId: string, replyId: string | null) {
   // one report per member per post
   await db().collection("reports").doc(`${user.uid}_${replyId ?? threadId}`).set({
     threadId, replyId, reporter: user.name, authorName: post.authorName,
-    excerpt: String(post.body).slice(0, 300), at: FieldValue.serverTimestamp(),
+    excerpt: String(post.body).slice(0, 300) || "(image or video only)", at: FieldValue.serverTimestamp(),
   });
 }
