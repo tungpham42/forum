@@ -20,7 +20,10 @@ function Post({ p, onDelete, onReport }: { p: DocumentData; onDelete?: () => Pro
         <span aria-hidden className="avatar" style={hue(p.authorName)}>{initial(p.authorName)}</span>
         <p className="min-w-0 break-words"><b>{p.authorName}</b><span className="muted block text-sm">{p.createdAt?.toDate().toISOString().slice(0, 16).replace("T", " ")} UTC</span></p>
       </header>
-      <p className="mt-3 whitespace-pre-wrap break-words leading-relaxed">{p.body}</p>
+      {/* bodyHtml is sanitized on the server before it is saved; older posts only have plain text */}
+      {p.bodyHtml
+        ? <div className="rich mt-3" dangerouslySetInnerHTML={{ __html: p.bodyHtml }} />
+        : <p className="mt-3 whitespace-pre-wrap break-words leading-relaxed">{p.body}</p>}
       {p.imageUrl && <img src={p.imageUrl} alt={`Image from ${p.authorName}`} className="mt-3 max-h-96 max-w-full rounded-[min(var(--radius),14px)]" />}
       {(onDelete || onReport) && (
         <footer className="mt-3 flex justify-end gap-2">

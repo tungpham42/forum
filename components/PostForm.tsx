@@ -1,6 +1,7 @@
 "use client";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { State } from "@/app/actions";
+import Editor from "@/components/Editor";
 import { uploadImage } from "@/lib/upload";
 
 type Action = (state: State, form: FormData) => Promise<State>;
@@ -9,6 +10,7 @@ export default function PostForm({ action, categories }: { action: Action; categ
   const isThread = !!categories;
   const [state, dispatch, pending] = useActionState(action, {});
   const [imageUrl, setImageUrl] = useState("");
+  const [body, setBody] = useState("");
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
   const ref = useRef<HTMLFormElement>(null);
@@ -43,12 +45,13 @@ export default function PostForm({ action, categories }: { action: Action; categ
           {categories.map((c) => <option key={c}>{c}</option>)}
         </select>
       </>}
-      <textarea name="body" required maxLength={10000} rows={5} aria-label="Message" placeholder="Write your message" className="field" />
+      <Editor onChange={setBody} resetKey={state.ok} />
+      <input type="hidden" name="body" value={body} />
       <input type="hidden" name="imageUrl" value={imageUrl} />
       <input type="file" accept="image/*" aria-label="Attach image" className="muted block w-full text-sm file:mr-3 file:cursor-pointer file:rounded-(--radius-pill) file:border-[1.5px] file:border-(--line) file:bg-(--surface) file:px-4 file:py-2 file:font-semibold file:text-(--ink)" onChange={(e) => upload(e.target.files?.[0])} />
       {imageUrl && <img src={imageUrl} alt="Attachment preview" className="max-h-40 rounded-[min(var(--radius),14px)]" />}
       <p role="alert" className="chip-danger text-sm empty:hidden">{uploadError || state.error}</p>
-      <button disabled={pending || uploading} className="btn">
+      <button disabled={pending || uploading || !body} className="btn">
         {uploading ? "Uploading image" : pending ? "Publishing" : isThread ? "Publish thread" : "Publish reply"}
       </button>
     </form>

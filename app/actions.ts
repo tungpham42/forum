@@ -3,6 +3,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/firebase-admin";
+import { cleanRichText } from "@/lib/rich-text";
 import { getUser } from "@/lib/session";
 import { censor, getSettings } from "@/lib/settings";
 import { claimSlug, threadPath } from "@/lib/slug";
@@ -15,13 +16,16 @@ async function readPost(form: FormData) {
   if (user.muted) return { error: "Your account can’t post right now." };
   const { closed, bannedWords } = await getSettings();
   if (closed && !user.isStaff) return { error: "Posting is closed for now." };
-  const body = String(form.get("body") ?? "").trim();
+  const input = String(form.get("body") ?? "");
   const imageUrl = String(form.get("imageUrl") ?? "");
+  // the markup has its own, larger cap, checked before any parsing
+  if (input.length > 50000) return { error: "That post is too long." };
+  const { body, bodyHtml } = cleanRichText(input, bannedWords);
   if (!body || body.length > 10000) return { error: "Write between 1 and 10,000 characters." };
   const prefix = `https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/`;
   if (imageUrl && !imageUrl.startsWith(prefix)) return { error: "That image isn’t allowed." };
   return {
-    post: { body: censor(body, bannedWords), imageUrl, authorId: user.uid, authorName: user.name, createdAt: FieldValue.serverTimestamp() },
+    post: { body, bodyHtml, imageUrl, authorId: user.uid, authorName: user.name, createdAt: FieldValue.serverTimestamp() },
   };
 }
 
