@@ -7,4 +7,6 @@
 5. `npx firebase-tools login`, then `npx firebase-tools deploy --only firestore --project YOUR_ID`
 6. `npm install && npm run dev`
 
+Admin panel: set `ADMIN_UIDS` to your user ID (Firebase console > Authentication), restart, then open `/admin`. Admins can grant the moderator or admin role to others.
+
 When deploying, set the same variables on your host and add the domain to Firebase Auth's authorized domains.

@@ -1,0 +1,17 @@
+import { saveSettings } from "@/app/admin/actions";
+import { requireStaff } from "@/lib/session";
+import { getSettings } from "@/lib/settings";
+
+export default async function Settings() {
+  await requireStaff(true);
+  const s = await getSettings();
+  return (
+    <form key={JSON.stringify(s)} action={saveSettings} className="space-y-4">
+      <label className="block">Forum name<input name="title" defaultValue={s.title} maxLength={40} className="field" /></label>
+      <label className="block">Site notice<textarea name="notice" defaultValue={s.notice} maxLength={500} rows={2} className="field" /></label>
+      <label className="block">Censored words, one per line<textarea name="bannedWords" defaultValue={s.bannedWords.join("\n")} rows={5} className="field" /></label>
+      <label className="flex gap-2"><input type="checkbox" name="closed" defaultChecked={s.closed} />Close posting (staff can still post)</label>
+      <button className="btn">Save settings</button>
+    </form>
+  );
+}

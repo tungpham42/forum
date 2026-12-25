@@ -1,0 +1,105 @@
+"use server";
+import { FieldValue } from "firebase-admin/firestore";
+import { revalidatePath } from "next/cache";
+import { adminAuth, db } from "@/lib/firebase-admin";
+import { isOwner, requireStaff } from "@/lib/session";
+import { getSettings, settingsRef } from "@/lib/settings";
+
+const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const validId = (id: string) => !!id && !id.includes("/");
+
+async function done(by: { uid: string; name: string }, action: string) {
+  await db().collection("adminLog").add({ uid: by.uid, name: by.name, action, at: FieldValue.serverTimestamp() });
+  revalidatePath("/", "layout");
+}
+
+export async function manageUser(form: FormData) {
+  const me = await requireStaff(true);
+  const uid = text(form, "uid"), op = text(form, "op");
+  if (!validId(uid) || uid === me.uid || isOwner(uid)) return;
+  const ref = db().collection("users").doc(uid);
+  if (op === "role") {
+    const role = text(form, "role");
+    if (!["member", "moderator", "admin"].includes(role)) return;
+    await ref.set({ role }, { merge: true });
+  } else if (op === "mute" || op === "unmute") {
+    await ref.set({ muted: op === "mute" }, { merge: true });
+  } else if (op === "ban" || op === "unban") {
+    await adminAuth().updateUser(uid, { disabled: op === "ban" });
+    if (op === "ban") await adminAuth().revokeRefreshTokens(uid);
+  } else if (op === "delete") {
+    await adminAuth().deleteUser(uid);
+    await ref.delete();
+  } else return;
+  await done(me, `${op} user ${uid}${op === "role" ? ` → ${text(form, "role")}` : ""}`);
+}
+
+export async function manageCategory(form: FormData) {
+  const me = await requireStaff(true);
+  const op = text(form, "op"), name = text(form, "name"), next = text(form, "next");
+  const list = [...(await getSettings()).categories];
+  const i = list.indexOf(name);
+  const free = (n: string) => n.length > 0 && n.length <= 30 && n !== "All" && !list.includes(n);
+  const inCategory = db().collection("threads").where("category", "==", name);
+  if (op === "add" && free(next)) list.push(next);
+  else if (op === "up" && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
+  else if (op === "rename" && i >= 0 && free(next)) {
+    const writer = db().bulkWriter();
+    (await inCategory.get()).docs.forEach((d) => writer.update(d.ref, { category: next }));
+    await writer.close();
+    list[i] = next;
+  } else if (op === "delete" && i >= 0 && list.length > 1 && (await inCategory.limit(1).get()).empty) list.splice(i, 1);
+  else return;
+  await settingsRef().set({ categories: list }, { merge: true });
+  await done(me, `${op} category ${name || next}${op === "rename" ? ` → ${next}` : ""}`);
+}
+
+export async function manageThread(form: FormData) {
+  const me = await requireStaff();
+  const id = text(form, "id"), op = text(form, "op");
+  if (!validId(id)) return;
+  const ref = db().collection("threads").doc(id);
+  if (op === "pin" || op === "unpin") await ref.update({ pinned: op === "pin" });
+  else if (op === "lock" || op === "unlock") await ref.update({ locked: op === "lock" });
+  else if (op === "move") {
+    const category = text(form, "category");
+    if (!(await getSettings()).categories.includes(category)) return;
+    await ref.update({ category });
+  } else if (op === "delete") await db().recursiveDelete(ref);
+  else return;
+  await done(me, `${op} thread ${id}`);
+}
+
+export async function resolveReport(form: FormData) {
+  const me = await requireStaff();
+  const id = text(form, "id"), op = text(form, "op");
+  if (!validId(id)) return;
+  const ref = db().collection("reports").doc(id);
+  const report = (await ref.get()).data();
+  if (!report) return;
+  if (op === "remove") {
+    const thread = db().collection("threads").doc(report.threadId);
+    if (!report.replyId) await db().recursiveDelete(thread);
+    else {
+      const reply = thread.collection("replies").doc(report.replyId);
+      await db().runTransaction(async (tx) => {
+        if (!(await tx.get(reply)).exists) return;
+        tx.delete(reply);
+        tx.update(thread, { replyCount: FieldValue.increment(-1) });
+      });
+    }
+  }
+  await ref.delete();
+  await done(me, `${op === "remove" ? "removed reported post" : "dismissed report"} in thread ${report.threadId}`);
+}
+
+export async function saveSettings(form: FormData) {
+  const me = await requireStaff(true);
+  await settingsRef().set({
+    title: text(form, "title").slice(0, 40) || "Commons",
+    notice: text(form, "notice").slice(0, 500),
+    closed: form.has("closed"),
+    bannedWords: text(form, "bannedWords").split("\n").map((w) => w.trim()).filter(Boolean).slice(0, 200),
+  }, { merge: true });
+  await done(me, "updated settings");
+}

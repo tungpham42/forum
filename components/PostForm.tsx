@@ -1,11 +1,11 @@
 "use client";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { State } from "@/app/actions";
-import { CATEGORIES } from "@/lib/categories";
 
 type Action = (state: State, form: FormData) => Promise<State>;
 
-export default function PostForm({ action, isThread }: { action: Action; isThread?: boolean }) {
+export default function PostForm({ action, categories }: { action: Action; categories?: string[] }) {
+  const isThread = !!categories;
   const [state, dispatch, pending] = useActionState(action, {});
   const [imageUrl, setImageUrl] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -46,7 +46,7 @@ export default function PostForm({ action, isThread }: { action: Action; isThrea
       {isThread && <>
         <input name="title" required maxLength={120} placeholder="Title" aria-label="Title" className="field" />
         <select name="category" aria-label="Category" className="field">
-          {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+          {categories.map((c) => <option key={c}>{c}</option>)}
         </select>
       </>}
       <textarea name="body" required maxLength={10000} rows={5} aria-label="Message" placeholder="Write your message" className="field" />
