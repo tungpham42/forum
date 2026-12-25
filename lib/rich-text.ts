@@ -18,18 +18,23 @@ function isUpload(tag: string, src = "") {
 export function cleanRichText(input: string, bannedWords: string[]) {
   const html = sanitizeHtml(input, {
     allowedTags: ["p", "br", "strong", "em", "u", "s", "code", "pre", "h2", "h3", "ul", "ol", "li", "blockquote", "hr", "a", "img", "video"],
-    allowedAttributes: { a: ["href", "target", "rel"], ol: ["start"], img: ["src", "alt"], video: ["src", "controls", "preload", "playsinline"] },
+    allowedAttributes: {
+      a: ["href", "target", "rel"], ol: ["start"], img: ["src", "alt", "style"], video: ["src", "controls", "preload", "playsinline", "style"],
+      p: ["style"], h2: ["style"], h3: ["style"],
+    },
+    // alignment is the only style that survives
+    allowedStyles: { "*": { "text-align": [/^(left|center|right)$/] } },
     allowedSchemes: ["http", "https", "mailto"],
     allowProtocolRelative: false,
     transformTags: {
       a: sanitizeHtml.simpleTransform("a", { target: "_blank", rel: "nofollow ugc noopener noreferrer" }),
       // attributes are set here so members can't write their own (textFilter doesn't see them)
-      img: (tagName, { src }) => ({ tagName, attribs: { src, alt: "Image in post" } }),
-      video: (tagName, { src }) => ({ tagName, attribs: { src, controls: "", preload: "metadata", playsinline: "" } }),
+      img: (tagName, { src, style = "" }) => ({ tagName, attribs: { src, alt: "Image in post", style } }),
+      video: (tagName, { src, style = "" }) => ({ tagName, attribs: { src, controls: "", preload: "metadata", playsinline: "", style } }),
     },
     exclusiveFilter: ({ tag, attribs }) => (tag === "img" || tag === "video") && !isUpload(tag, attribs.src),
     textFilter: (t) => encode(censor(decode(t), bannedWords)),
-  }).replace(/(<p><\/p>)+$/, ""); // the editor leaves an empty line after lists and quotes
+  }).replace(/(<p( style="[^"]*")?><\/p>)+$/, ""); // the editor leaves an empty line after lists and quotes
   const text = decode(
     html.replace(/<br \/>|<hr \/>|<\/(p|h2|h3|li|pre|blockquote)>/g, "\n").replace(/<[^>]*>/g, ""),
   ).replace(/\n{3,}/g, "\n\n").trim();

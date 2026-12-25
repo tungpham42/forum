@@ -7,6 +7,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@tiptap/extension-text-align": "^3.35.3",
     "@tiptap/extensions": "^3.35.3",
     "@tiptap/pm": "^3.35.3",
     "@tiptap/react": "^3.35.3",

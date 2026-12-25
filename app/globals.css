@@ -74,6 +74,9 @@ body.backdrop { min-height: 100dvh; background-attachment: fixed; }
   .rich a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
   .rich p:empty::after { content: "\00a0"; }
   .rich img, .rich video { max-width: 100%; max-height: 24rem; border-radius: min(var(--radius), 14px); }
+  /* Pictures and videos are blocks, so text-align alone doesn't move them. */
+  .rich :is(img, video)[style*="center"] { margin-inline: auto; }
+  .rich :is(img, video)[style*="right"] { margin-left: auto; }
 
   .field.editor { padding: 0; border-radius: min(var(--radius), 14px); }
   .editor:focus-within { border-color: var(--accent); }

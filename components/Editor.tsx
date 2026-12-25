@@ -1,5 +1,6 @@
 "use client";
 import { Placeholder } from "@tiptap/extensions";
+import TextAlign from "@tiptap/extension-text-align";
 import { Selection, TextSelection } from "@tiptap/pm/state";
 import {
   type Editor as TiptapEditor,
@@ -16,71 +17,101 @@ type Tool = {
   label: string;
   text: React.ReactNode;
   run: (e: TiptapEditor) => void;
-  active?: [string, object?];
+  active?: (e: TiptapEditor) => boolean;
 };
+
+// left is the default, so choosing it removes the alignment instead of storing it
+const ALIGNMENTS = ["left", "center", "right"] as const;
+type Alignment = (typeof ALIGNMENTS)[number];
+
+// the three lines of each alignment icon, as SVG paths
+const ALIGN_ICONS: Record<Alignment, string> = {
+  left: "M2 3h12M2 8h7M2 13h10",
+  center: "M2 3h12M4.5 8h7M3 13h10",
+  right: "M2 3h12M7 8h7M4 13h10",
+};
+
+const ALIGN_TOOLS: Tool[] = ALIGNMENTS.map((align) => ({
+  label: `Align ${align}`,
+  text: (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="mx-auto size-4">
+      <path d={ALIGN_ICONS[align]} stroke="currentColor" strokeWidth="1.75" />
+    </svg>
+  ),
+  active: (e) =>
+    align === "left"
+      ? !e.isActive({ textAlign: "center" }) &&
+        !e.isActive({ textAlign: "right" })
+      : e.isActive({ textAlign: align }),
+  run: (e) =>
+    align === "left"
+      ? e.chain().focus().unsetTextAlign().run()
+      : e.chain().focus().setTextAlign(align).run(),
+}));
 
 const TOOLS: Tool[] = [
   {
     label: "Bold",
     text: <b>B</b>,
-    active: ["bold"],
+    active: (e) => e.isActive("bold"),
     run: (e) => e.chain().focus().toggleBold().run(),
   },
   {
     label: "Italic",
     text: <i>I</i>,
-    active: ["italic"],
+    active: (e) => e.isActive("italic"),
     run: (e) => e.chain().focus().toggleItalic().run(),
   },
   {
     label: "Underline",
     text: <u>U</u>,
-    active: ["underline"],
+    active: (e) => e.isActive("underline"),
     run: (e) => e.chain().focus().toggleUnderline().run(),
   },
   {
     label: "Strikethrough",
     text: <s>S</s>,
-    active: ["strike"],
+    active: (e) => e.isActive("strike"),
     run: (e) => e.chain().focus().toggleStrike().run(),
   },
   {
     label: "Heading",
     text: "H2",
-    active: ["heading", { level: 2 }],
+    active: (e) => e.isActive("heading", { level: 2 }),
     run: (e) => e.chain().focus().toggleHeading({ level: 2 }).run(),
   },
   {
     label: "Subheading",
     text: "H3",
-    active: ["heading", { level: 3 }],
+    active: (e) => e.isActive("heading", { level: 3 }),
     run: (e) => e.chain().focus().toggleHeading({ level: 3 }).run(),
   },
   {
     label: "Bulleted list",
     text: "• List",
-    active: ["bulletList"],
+    active: (e) => e.isActive("bulletList"),
     run: (e) => e.chain().focus().toggleBulletList().run(),
   },
   {
     label: "Numbered list",
     text: "1. List",
-    active: ["orderedList"],
+    active: (e) => e.isActive("orderedList"),
     run: (e) => e.chain().focus().toggleOrderedList().run(),
   },
   {
     label: "Quote",
     text: "❝",
-    active: ["blockquote"],
+    active: (e) => e.isActive("blockquote"),
     run: (e) => e.chain().focus().toggleBlockquote().run(),
   },
   {
     label: "Code block",
     text: "</>",
-    active: ["codeBlock"],
+    active: (e) => e.isActive("codeBlock"),
     run: (e) => e.chain().focus().toggleCodeBlock().run(),
   },
-  { label: "Link", text: "Link", active: ["link"], run: setLink },
+  ...ALIGN_TOOLS,
+  { label: "Link", text: "Link", active: (e) => e.isActive("link"), run: setLink },
   { label: "Undo", text: "↶", run: (e) => e.chain().focus().undo().run() },
   { label: "Redo", text: "↷", run: (e) => e.chain().focus().redo().run() },
 ];
@@ -132,6 +163,10 @@ export default function Editor({ onChange, onUploading, resetKey }: Props) {
       Placeholder.configure({ placeholder: "Write your message" }),
       Image,
       Video,
+      TextAlign.configure({
+        types: ["paragraph", "heading", "image", "video"],
+        alignments: [...ALIGNMENTS],
+      }),
     ],
     editorProps: {
       attributes: {
@@ -164,7 +199,7 @@ export default function Editor({ onChange, onUploading, resetKey }: Props) {
   const active = useEditorState({
     editor,
     selector: ({ editor }) =>
-      TOOLS.map((t) => !!(t.active && editor?.isActive(...t.active))),
+      TOOLS.map((t) => !!(editor && t.active?.(editor))),
   });
 
   async function add(files: File[], at?: number) {
