@@ -1,0 +1,22 @@
+{
+  "name": "forum",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "^16",
+    "react": "^19.2",
+    "react-dom": "^19.2",
+    "firebase": "^12",
+    "firebase-admin": "^13",
+    "cloudinary": "^2"
+  },
+  "devDependencies": {
+    "tailwindcss": "^4",
+    "@tailwindcss/postcss": "^4"
+  }
+}
