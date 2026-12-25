@@ -1,0 +1,27 @@
+import Link from "next/link";
+import { hue, initial } from "@/lib/look";
+
+type Thread = {
+  title: string; authorName: string; category: string; replyCount: number;
+  body?: string; imageUrl?: string; pinned?: boolean; locked?: boolean;
+};
+
+export default function ThreadCard({ thread: t, href }: { thread: Thread; href: string }) {
+  return (
+    <li className="thread card">
+      <span aria-hidden className="avatar" style={hue(t.authorName)}>{initial(t.authorName)}</span>
+      <div className="min-w-0 flex-1">
+        <Link href={href} className="title break-words">{t.title}</Link>
+        {t.body && <p className="excerpt muted mt-1 break-words text-sm">{t.body}</p>}
+        <p className="muted mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <span className="tag" style={hue(t.category)}>{t.category}</span>
+          <span>{t.authorName}</span>
+          <span><b className="text-(--ink)">{t.replyCount}</b> {t.replyCount === 1 ? "reply" : "replies"}</span>
+          {t.pinned && <span className="font-bold text-(--accent-ink)">Pinned</span>}
+          {t.locked && <span className="font-bold">Locked</span>}
+        </p>
+      </div>
+      {t.imageUrl && <img src={t.imageUrl} alt="" className="thumb" />}
+    </li>
+  );
+}

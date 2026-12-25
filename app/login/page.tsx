@@ -24,7 +24,9 @@ export default function Login() {
   }
 
   return (
-    <div className="mx-auto max-w-sm space-y-4">
+    <div className="card mx-auto mt-4 max-w-sm overflow-hidden sm:mt-10">
+      <div aria-hidden className="h-2.5 bg-linear-to-r from-(--accent) to-(--accent2)" />
+      <div className="space-y-4 p-6">
       <h1 className="text-3xl font-bold">{isNew ? "Create account" : "Sign in"}</h1>
       <form className="space-y-3" onSubmit={(e) => {
         e.preventDefault();
@@ -42,9 +44,10 @@ export default function Login() {
         <input name="password" type="password" required minLength={6} placeholder="Password" className="field" />
         <button disabled={busy} className="btn w-full">{isNew ? "Create account" : "Sign in"}</button>
       </form>
-      <button disabled={busy} className="field" onClick={() => run(async () => (await signInWithPopup(clientAuth(), new GoogleAuthProvider())).user)}>Continue with Google</button>
-      <button className="underline" onClick={() => setNew(!isNew)}>{isNew ? "I already have an account" : "Create an account"}</button>
-      <p role="alert" className="text-sm text-red-600">{error}</p>
+      <button disabled={busy} className="field font-semibold" onClick={() => run(async () => (await signInWithPopup(clientAuth(), new GoogleAuthProvider())).user)}>Continue with Google</button>
+      <button className="link block w-full text-center" onClick={() => setNew(!isNew)}>{isNew ? "I already have an account" : "Create an account"}</button>
+      <p role="alert" className="chip-danger text-sm empty:hidden">{error}</p>
+      </div>
     </div>
   );
 }

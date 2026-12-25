@@ -3,7 +3,7 @@ import { signOut } from "firebase/auth";
 import { clientAuth } from "@/lib/firebase-client";
 
 export default function SignOut() {
-  return <button onClick={async () => {
+  return <button className="chip" onClick={async () => {
     await fetch("/api/session", { method: "DELETE" });
     await signOut(clientAuth());
     location.assign("/");

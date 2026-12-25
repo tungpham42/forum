@@ -9,4 +9,6 @@
 
 Admin panel: set `ADMIN_UIDS` to your user ID (Firebase console > Authentication), restart, then open `/admin`. Admins can grant the moderator or admin role to others.
 
+Appearance: admins can change colors, typeface, thread layout, card style and the home banner under `/admin/appearance`, with a live preview. Typefaces other than “Device fonts” load from Google Fonts.
+
 When deploying, set the same variables on your host and add the domain to Firebase Auth's authorized domains.

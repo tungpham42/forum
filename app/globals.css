@@ -1,7 +1,139 @@
 @import "tailwindcss";
+
+/* The admin's theme arrives as custom properties and data-* attributes on [data-theme]
+   (the <html> element, and the preview box in the appearance editor). */
 :root { color-scheme: light dark; }
-body { background: light-dark(#f3f6f4, #101c19); color: light-dark(#142b25, #e4eee9); }
+/* Set from CSS, not inline: the build rewrites light-dark() and only sees color-scheme declared here. */
+[data-mode="auto"] { color-scheme: light dark; }
+[data-mode="light"] { color-scheme: light; }
+[data-mode="dark"] { color-scheme: dark; }
+
+[data-theme] {
+  --ink: light-dark(#17142b, #f1effa);
+  --page: light-dark(#f4f4fa, #100e1c);
+  --surface: light-dark(#ffffff, #1b182c);
+  --muted: color-mix(in oklab, var(--ink) 68%, var(--page));
+  --line: color-mix(in oklab, var(--ink) 14%, transparent);
+  --accent-ink: light-dark(color-mix(in oklab, var(--accent), black 30%), color-mix(in oklab, var(--accent), white 45%));
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+[data-background="glow"] {
+  --backdrop:
+    radial-gradient(60rem 36rem at 0% -5%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    radial-gradient(52rem 34rem at 100% 8%, color-mix(in srgb, var(--accent2) 20%, transparent), transparent 70%);
+}
+[data-background="dots"] { --backdrop: radial-gradient(color-mix(in oklab, var(--ink) 16%, transparent) 1px, transparent 1.5px) 0 0 / 22px 22px; }
+[data-background="plain"] { --backdrop: linear-gradient(transparent, transparent); }
+
+[data-corners="sharp"] { --radius: 2px; --radius-pill: 2px; }
+[data-corners="soft"] { --radius: 10px; --radius-pill: 10px; }
+[data-corners="round"] { --radius: 22px; --radius-pill: 999px; }
+
+[data-cards="solid"] { --card-bg: var(--surface); --card-line: var(--line); --card-blur: none; --card-shadow: 0 10px 28px -20px color-mix(in oklab, var(--accent) 80%, black); }
+[data-cards="glass"] { --card-bg: color-mix(in oklab, var(--surface) 62%, transparent); --card-line: color-mix(in oklab, var(--surface) 55%, var(--line)); --card-blur: blur(14px); --card-shadow: 0 14px 34px -24px color-mix(in oklab, var(--accent) 80%, black); }
+[data-cards="outline"] { --card-bg: transparent; --card-line: color-mix(in oklab, var(--ink) 30%, transparent); --card-blur: none; --card-shadow: none; }
+
+[data-layout="cards"] { --cols: 1fr; --gap: 0.85rem; --row-pad: 1.1rem 1.25rem; --excerpt: -webkit-box; --thumb: block; --avatar: 2.9rem; }
+[data-layout="compact"] { --cols: 1fr; --gap: 0.4rem; --row-pad: 0.6rem 0.9rem; --excerpt: none; --thumb: none; --avatar: 2.1rem; }
+[data-layout="grid"] { --cols: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); --gap: 1rem; --row-pad: 1.15rem; --excerpt: -webkit-box; --thumb: block; --avatar: 2.5rem; }
+
+[data-motion="on"] { --motion: running; --lift: -3px; }
+[data-motion="off"] { --motion: paused; --lift: 0px; }
+
+.backdrop { background: var(--backdrop), var(--page); }
+body.backdrop { min-height: 100dvh; background-attachment: fixed; }
+
+@layer base {
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.15; }
+  :focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
+  button:not(:disabled), select, input[type="file"] { cursor: pointer; }
+}
+
 @layer components {
-  .field { @apply w-full rounded border border-current/25 bg-transparent px-3 py-2; }
-  .btn { @apply rounded bg-emerald-800 px-4 py-2 font-semibold text-white disabled:opacity-50; }
+  .field {
+    display: block; width: 100%; padding: 0.7rem 0.9rem;
+    background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius);
+  }
+  .field:focus { border-color: var(--accent); }
+  textarea.field, select.field { border-radius: min(var(--radius), 14px); }
+  input[type="color"].field { height: 2.9rem; padding: 0.3rem; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    padding: 0.6rem 1.2rem; font-weight: 700; white-space: nowrap;
+    background: var(--accent); color: var(--on-accent); border-radius: var(--radius-pill);
+    box-shadow: 0 8px 20px -10px var(--accent);
+    transition: translate 0.15s, filter 0.15s;
+  }
+  .btn:hover:not(:disabled) { filter: brightness(1.08); translate: 0 calc(var(--lift) / 3); }
+  .btn:disabled { opacity: 0.5; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.8rem;
+    font-size: 0.875rem; font-weight: 600; white-space: nowrap;
+    border: 1.5px solid var(--line); border-radius: var(--radius-pill); background: var(--card-bg);
+  }
+  .chip:hover { border-color: var(--accent); }
+  .chip[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .chip-danger { color: light-dark(#b4161b, #ff8d8f); }
+
+  .card {
+    background: var(--card-bg); border: 1.5px solid var(--card-line); border-radius: var(--radius);
+    box-shadow: var(--card-shadow); backdrop-filter: var(--card-blur);
+  }
+
+  .link { color: var(--accent-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .muted { color: var(--muted); }
+
+  /* A color per category or author, from --hue. */
+  .tag {
+    display: inline-block; padding: 0.1rem 0.6rem; font-size: 0.8rem; font-weight: 700;
+    border-radius: var(--radius-pill);
+    background: light-dark(oklch(0.93 0.05 var(--hue)), oklch(0.34 0.08 var(--hue)));
+    color: light-dark(oklch(0.38 0.14 var(--hue)), oklch(0.89 0.08 var(--hue)));
+  }
+  .avatar {
+    display: grid; place-items: center; flex: none;
+    width: var(--avatar, 2.5rem); height: var(--avatar, 2.5rem);
+    font-family: var(--font-display); font-weight: 700; color: white;
+    border-radius: min(var(--radius), 50%);
+    background: linear-gradient(135deg, oklch(0.56 0.19 var(--hue)), oklch(0.48 0.17 calc(var(--hue) + 45)));
+  }
+
+  /* Home banner: the one loud thing on the page. */
+  .hero {
+    position: relative; overflow: hidden; isolation: isolate;
+    padding: clamp(1.75rem, 6vw, 3.75rem); margin-bottom: 1.75rem;
+    border-radius: calc(var(--radius) * 1.4);
+    color: var(--on-accent);
+    background: linear-gradient(115deg, var(--accent) 55%, var(--accent2));
+  }
+  .hero::before, .hero::after {
+    content: ""; position: absolute; z-index: -1; border-radius: 50%;
+    filter: blur(36px); animation: drift 14s ease-in-out infinite alternate; animation-play-state: var(--motion);
+  }
+  .hero::before { width: 46%; aspect-ratio: 1; right: -16%; top: -35%; background: var(--accent2); }
+  .hero::after { width: 34%; aspect-ratio: 1; right: 14%; bottom: -45%; background: color-mix(in oklab, var(--accent2), white 35%); animation-delay: -7s; }
+  .hero :is(h1, h2) { font-size: clamp(2.4rem, 8vw, 4.5rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.02; max-width: 12ch; text-wrap: balance; overflow-wrap: anywhere; }
+  .hero p { margin-top: 0.9rem; max-width: 34ch; font-size: 1.1rem; font-weight: 600; }
+  .hero a { display: inline-flex; margin-top: 1.5rem; padding: 0.7rem 1.4rem; font-weight: 700; border-radius: var(--radius-pill); background: var(--on-accent); color: var(--hero-button-ink); }
+
+  .threads { display: grid; grid-template-columns: var(--cols); gap: var(--gap); }
+  .thread {
+    position: relative; display: flex; gap: 0.9rem; min-width: 0; padding: var(--row-pad);
+    transition: translate 0.18s, border-color 0.18s;
+  }
+  .thread:hover { translate: 0 var(--lift); border-color: var(--accent); }
+  .thread .title::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .thread .title { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
+  .excerpt { display: var(--excerpt); -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .thumb { display: var(--thumb); width: 4.5rem; height: 4.5rem; flex: none; object-fit: cover; border-radius: min(var(--radius), 14px); }
+}
+
+@keyframes drift { to { translate: -12% 10%; scale: 1.2; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

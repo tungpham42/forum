@@ -17,23 +17,23 @@ export default async function Threads({ searchParams }: { searchParams: Promise<
       {docs.map((d) => {
         const t = d.data();
         return (
-          <div key={d.id} className="border-b border-current/20 py-3">
+          <div key={d.id} className="card mb-3 p-4">
             <Link href={threadPath(d.id, t.slug)} className="font-semibold break-words hover:underline">{t.title}</Link>
-            <p className="text-sm opacity-70">{t.authorName}, {t.replyCount} replies{t.pinned && ", pinned"}{t.locked && ", locked"}</p>
-            <form action={manageThread} className="mt-1 flex flex-wrap gap-3 text-sm">
+            <p className="muted text-sm">{t.authorName}, {t.replyCount} replies{t.pinned && ", pinned"}{t.locked && ", locked"}</p>
+            <form action={manageThread} className="mt-2 flex flex-wrap items-center gap-2 text-sm">
               <input type="hidden" name="id" value={d.id} />
-              <button name="op" value={t.pinned ? "unpin" : "pin"}>{t.pinned ? "Unpin" : "Pin"}</button>
-              <button name="op" value={t.locked ? "unlock" : "lock"}>{t.locked ? "Unlock" : "Lock"}</button>
-              <select key={t.category} name="category" defaultValue={t.category} aria-label="Category" className="rounded border border-current/25">
+              <button className="chip" name="op" value={t.pinned ? "unpin" : "pin"}>{t.pinned ? "Unpin" : "Pin"}</button>
+              <button className="chip" name="op" value={t.locked ? "unlock" : "lock"}>{t.locked ? "Unlock" : "Lock"}</button>
+              <select key={t.category} name="category" defaultValue={t.category} aria-label="Category" className="field !w-auto !py-1">
                 {categories.map((c) => <option key={c}>{c}</option>)}
               </select>
-              <button name="op" value="move">Move</button>
+              <button className="chip" name="op" value="move">Move</button>
               <Confirm value="delete">Delete</Confirm>
             </form>
           </div>
         );
       })}
-      {docs.length === 30 && <Link href={`/admin/threads?before=${docs[29].data().lastActivityAt.toMillis()}`} className="mt-4 inline-block underline">Older threads</Link>}
+      {docs.length === 30 && <Link href={`/admin/threads?before=${docs[29].data().lastActivityAt.toMillis()}`} className="chip mt-2">Older threads</Link>}
     </>
   );
 }

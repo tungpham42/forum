@@ -5,6 +5,7 @@ import { adminAuth, db } from "@/lib/firebase-admin";
 import { isOwner, requireStaff } from "@/lib/session";
 import { getSettings, settingsRef } from "@/lib/settings";
 import { RESERVED, slugRef } from "@/lib/slug";
+import { normalizeTheme } from "@/lib/theme";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const validId = (id: string) => !!id && !id.includes("/");
@@ -105,4 +106,13 @@ export async function saveSettings(form: FormData) {
     bannedWords: text(form, "bannedWords").split("\n").map((w) => w.trim()).filter(Boolean).slice(0, 200),
   }, { merge: true });
   await done(me, "updated settings");
+}
+
+export async function saveTheme(form: FormData) {
+  const me = await requireStaff(true);
+  const fields: Record<string, unknown> = {};
+  form.forEach((value, key) => { fields[key] = value; });
+  const theme = normalizeTheme({ ...fields, hero: form.has("hero"), motion: form.has("motion") });
+  await settingsRef().set({ theme }, { merge: true });
+  await done(me, "updated appearance");
 }

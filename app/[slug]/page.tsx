@@ -5,6 +5,7 @@ import type { DocumentData } from "firebase-admin/firestore";
 import { createReply, deletePost, reportPost } from "@/app/actions";
 import PostForm from "@/components/PostForm";
 import ThreadList from "@/components/ThreadList";
+import { hue, initial } from "@/lib/look";
 import { db } from "@/lib/firebase-admin";
 import { getUser } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
@@ -14,12 +15,19 @@ export const dynamic = "force-dynamic";
 
 function Post({ p, onDelete, onReport }: { p: DocumentData; onDelete?: () => Promise<void>; onReport?: () => Promise<void> }) {
   return (
-    <article className="border-b border-current/20 py-4">
-      <p className="text-sm"><b>{p.authorName}</b> <span className="opacity-70">{p.createdAt?.toDate().toISOString().slice(0, 16).replace("T", " ")} UTC</span></p>
-      <p className="mt-2 whitespace-pre-wrap break-words">{p.body}</p>
-      {p.imageUrl && <img src={p.imageUrl} alt={`Image from ${p.authorName}`} className="mt-3 max-h-96 max-w-full" />}
-      {onDelete && <form action={onDelete}><button className="mt-2 text-sm text-red-600">Delete</button></form>}
-      {onReport && <form action={onReport}><button className="mt-2 text-sm opacity-70">Report</button></form>}
+    <article className="card mb-3 p-4 sm:p-5">
+      <header className="flex items-center gap-3">
+        <span aria-hidden className="avatar" style={hue(p.authorName)}>{initial(p.authorName)}</span>
+        <p className="min-w-0 break-words"><b>{p.authorName}</b><span className="muted block text-sm">{p.createdAt?.toDate().toISOString().slice(0, 16).replace("T", " ")} UTC</span></p>
+      </header>
+      <p className="mt-3 whitespace-pre-wrap break-words leading-relaxed">{p.body}</p>
+      {p.imageUrl && <img src={p.imageUrl} alt={`Image from ${p.authorName}`} className="mt-3 max-h-96 max-w-full rounded-[min(var(--radius),14px)]" />}
+      {(onDelete || onReport) && (
+        <footer className="mt-3 flex justify-end gap-2">
+          {onReport && <form action={onReport}><button className="chip muted">Report</button></form>}
+          {onDelete && <form action={onDelete}><button className="chip chip-danger">Delete</button></form>}
+        </footer>
+      )}
     </article>
   );
 }
@@ -59,11 +67,16 @@ export default async function Page({ params }: Props) {
   const [replies, user] = await Promise.all([ref.collection("replies").orderBy("createdAt").limit(200).get(), getUser()]);
   return (
     <>
-      <h1 className="text-3xl font-bold break-words">{t.title}</h1>
+      <p className="mb-3 flex flex-wrap gap-2 text-sm">
+        <Link href={`/${encodeURIComponent(t.category)}`} className="tag" style={hue(t.category)}>{t.category}</Link>
+        {t.locked && <span className="font-bold">Locked</span>}
+      </p>
+      <h1 className="mb-5 text-3xl font-bold break-words sm:text-5xl">{t.title}</h1>
       <Post p={t} onReport={user && user.uid !== t.authorId ? reportPost.bind(null, id, null) : undefined} onDelete={user?.isStaff || user?.uid === t.authorId ? deletePost.bind(null, id, null) : undefined} />
+      {!!replies.docs.length && <h2 className="mb-3 mt-7 text-xl font-bold">{t.replyCount} {t.replyCount === 1 ? "reply" : "replies"}</h2>}
       {replies.docs.map((d) => <Post key={d.id} p={d.data()} onReport={user && user.uid !== d.data().authorId ? reportPost.bind(null, id, d.id) : undefined} onDelete={user?.isStaff || user?.uid === d.data().authorId ? deletePost.bind(null, id, d.id) : undefined} />)}
       <div className="mt-6">
-        {t.locked ? <p>This thread is locked.</p> : user ? <PostForm action={createReply.bind(null, id)} /> : <Link href="/login" className="underline">Sign in to reply</Link>}
+        {t.locked ? <p className="card p-4">This thread is locked.</p> : user ? <PostForm action={createReply.bind(null, id)} /> : <Link href="/login" className="btn">Sign in to reply</Link>}
       </div>
     </>
   );

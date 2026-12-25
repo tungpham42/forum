@@ -12,16 +12,16 @@ export default async function Dashboard() {
   ]);
   return (
     <>
-      <dl className="grid grid-cols-3 gap-4">
+      <dl className="grid grid-cols-3 gap-3">
         {Object.entries({ Threads: threads, Replies: replies, "Open reports": reports }).map(([k, v]) => (
-          <div key={k} className="rounded border border-current/25 p-3"><dt className="text-sm opacity-70">{k}</dt><dd className="text-3xl font-bold">{v}</dd></div>
+          <div key={k} className="card border-t-6 !border-t-(--accent) p-3 sm:p-4"><dt className="muted text-sm">{k}</dt><dd className="font-(family-name:--font-display) text-4xl font-bold">{v}</dd></div>
         ))}
       </dl>
-      <h2 className="mt-6 text-xl font-bold">Staff activity</h2>
-      <ul className="text-sm">
+      <h2 className="mb-2 mt-7 text-xl font-bold">Staff activity</h2>
+      <ul className="card divide-y divide-(--line) px-4 text-sm">
         {log.docs.map((d) => {
           const l = d.data();
-          return <li key={d.id} className="py-1 break-words"><b>{l.name}</b> {l.action} <span className="opacity-70">{l.at?.toDate().toISOString().slice(0, 16).replace("T", " ")} UTC</span></li>;
+          return <li key={d.id} className="py-2.5 break-words"><b>{l.name}</b> {l.action} <span className="muted">{l.at?.toDate().toISOString().slice(0, 16).replace("T", " ")} UTC</span></li>;
         })}
       </ul>
     </>

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import SignOut from "@/components/SignOut";
 import { getUser } from "@/lib/session";
+import { initial } from "@/lib/look";
 import { getSettings } from "@/lib/settings";
+import { fontHref, themeProps } from "@/lib/theme";
 import "./globals.css";
 
 export async function generateMetadata() {
@@ -13,35 +15,33 @@ export default async function Layout({
 }: {
   children: React.ReactNode;
 }) {
-  const [user, { title, notice }] = await Promise.all([getUser(), getSettings()]);
+  const [user, { title, notice, theme }] = await Promise.all([getUser(), getSettings()]);
+  const fonts = fontHref(theme.font);
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body suppressHydrationWarning>
-        <header className="border-b-4 border-emerald-800">
-          <nav className="mx-auto flex max-w-3xl items-center gap-4 p-4">
-            <Link
-              href="/"
-              className="mr-auto text-2xl font-black tracking-tight"
-            >
-              {title}
+    <html lang="en" {...themeProps(theme)} suppressHydrationWarning>
+      <body className="backdrop" suppressHydrationWarning>
+        {fonts && <link rel="stylesheet" href={fonts} precedence="default" />}
+        <header className="sticky top-0 z-10 border-b border-(--line) bg-(--page)/80 backdrop-blur-lg">
+          <nav className="mx-auto flex max-w-4xl flex-wrap items-center gap-3 px-4 py-3">
+            <Link href="/" className="mr-auto flex min-w-0 items-center gap-2.5 font-(family-name:--font-display) text-xl font-bold tracking-tight">
+              <span aria-hidden className="grid size-9 flex-none place-items-center rounded-[min(var(--radius),50%)] bg-linear-135 from-(--accent) to-(--accent2) text-(--on-accent)">{initial(title)}</span>
+              <span className="truncate">{title}</span>
             </Link>
-            {user?.isStaff && <Link href="/admin">Admin</Link>}
-            {user ? (
-              <>
-                <Link href="/new" className="btn">
-                  New thread
-                </Link>
-                <SignOut />
-              </>
-            ) : (
-              <Link href="/login" className="btn">
-                Sign in
-              </Link>
-            )}
+            <div className="ml-auto flex items-center gap-2">
+              {user?.isStaff && <Link href="/admin" className="chip">Admin</Link>}
+              {user ? (
+                <>
+                  <SignOut />
+                  <Link href="/new" className="btn">New thread</Link>
+                </>
+              ) : (
+                <Link href="/login" className="btn">Sign in</Link>
+              )}
+            </div>
           </nav>
         </header>
-        <main className="mx-auto max-w-3xl p-4">
-          {notice && <p role="status" className="mb-4 rounded border border-amber-500 p-3 whitespace-pre-wrap">{notice}</p>}
+        <main className="mx-auto max-w-4xl px-4 py-6">
+          {notice && <p role="status" className="card mb-5 whitespace-pre-wrap border-l-6 !border-l-amber-500 p-4">{notice}</p>}
           {children}
         </main>
       </body>

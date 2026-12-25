@@ -38,7 +38,7 @@ export default function PostForm({ action, categories }: { action: Action; categ
   }
 
   return (
-    <form ref={ref} className="space-y-3" onSubmit={(e) => {
+    <form ref={ref} className="card space-y-3 p-4 sm:p-5" onSubmit={(e) => {
       e.preventDefault();
       const data = new FormData(e.currentTarget);
       startTransition(() => dispatch(data));
@@ -51,9 +51,9 @@ export default function PostForm({ action, categories }: { action: Action; categ
       </>}
       <textarea name="body" required maxLength={10000} rows={5} aria-label="Message" placeholder="Write your message" className="field" />
       <input type="hidden" name="imageUrl" value={imageUrl} />
-      <input type="file" accept="image/*" aria-label="Attach image" className="block text-sm" onChange={(e) => upload(e.target.files?.[0])} />
-      {imageUrl && <img src={imageUrl} alt="Attachment preview" className="max-h-40" />}
-      <p role="alert" className="text-sm text-red-600">{uploadError || state.error}</p>
+      <input type="file" accept="image/*" aria-label="Attach image" className="muted block w-full text-sm file:mr-3 file:cursor-pointer file:rounded-(--radius-pill) file:border-[1.5px] file:border-(--line) file:bg-(--surface) file:px-4 file:py-2 file:font-semibold file:text-(--ink)" onChange={(e) => upload(e.target.files?.[0])} />
+      {imageUrl && <img src={imageUrl} alt="Attachment preview" className="max-h-40 rounded-[min(var(--radius),14px)]" />}
+      <p role="alert" className="chip-danger text-sm empty:hidden">{uploadError || state.error}</p>
       <button disabled={pending || uploading} className="btn">
         {uploading ? "Uploading image" : pending ? "Publishing" : isThread ? "Publish thread" : "Publish reply"}
       </button>
