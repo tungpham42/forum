@@ -24,7 +24,8 @@ function romanize(text: string) {
 
 export const slugify = (title: string) => romanize(title) || "chu-de";
 
-export const categorySlug = (name: string) => romanize(name) || "chuyen-muc";
+// A subcategory gets one URL segment per level: "Phàn nàn/Block A" -> "phan-nan/block-a".
+export const categorySlug = (name: string) => name.split("/").map((part) => romanize(part) || "chuyen-muc").join("/");
 
 export const categoryPath = (name: string) => `/${categorySlug(name)}`;
 

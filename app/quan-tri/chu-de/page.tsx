@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { manageThread } from "@/app/quan-tri/actions";
+import CategoryOptions from "@/components/CategoryOptions";
 import Confirm from "@/components/Confirm";
 import { db } from "@/lib/firebase-admin";
 import { requireStaff } from "@/lib/session";
@@ -25,7 +26,7 @@ export default async function Threads({ searchParams }: { searchParams: Promise<
               <button className="chip" name="op" value={t.pinned ? "unpin" : "pin"}>{t.pinned ? "Bỏ ghim" : "Ghim"}</button>
               <button className="chip" name="op" value={t.locked ? "unlock" : "lock"}>{t.locked ? "Mở khóa" : "Khóa"}</button>
               <select key={t.category} name="category" defaultValue={t.category} aria-label="Chuyên mục" className="field !w-auto !py-1">
-                {categories.map((c) => <option key={c}>{c}</option>)}
+                <CategoryOptions categories={categories} />
               </select>
               <button className="chip" name="op" value="move">Di chuyển</button>
               <Confirm value="delete">Xóa</Confirm>

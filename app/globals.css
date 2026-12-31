@@ -126,7 +126,7 @@ body.backdrop { min-height: 100dvh; background-attachment: fixed; }
     border: 1.5px solid var(--line); border-radius: var(--radius-pill); background: var(--card-bg);
   }
   .chip:hover { border-color: var(--accent); }
-  .chip[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .chip[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .chip-danger { color: light-dark(#b4161b, #ff8d8f); }
 
   .card {

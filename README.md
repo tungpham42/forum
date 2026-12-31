@@ -18,3 +18,5 @@ Nhận diện trang: tại `/quan-tri/cai-dat`, quản trị viên có thể đ�
 Giao diện: quản trị viên có thể đổi màu sắc, phông chữ, bố cục chủ đề, kiểu thẻ và biểu ngữ trang chủ tại `/quan-tri/giao-dien`, có xem trước trực tiếp. Các phông chữ khác “Phông của thiết bị” được tải từ Google Fonts.
 
 Khi triển khai, đặt các biến tương tự trên máy chủ lưu trữ và thêm tên miền vào danh sách Authorized domains của Firebase Auth.
+
+Chuyên mục: có hai cấp (ví dụ `/phan-nan` và `/phan-nan/block-a`), quản lý tại `/quan-tri/chuyen-muc`. Trang chuyên mục cha hiển thị cả chủ đề của các chuyên mục con. Danh sách mặc định trong `lib/categories.ts` chỉ áp dụng khi chưa lưu chuyên mục nào; trang đã có dữ liệu thì thêm chuyên mục tại trang quản trị.

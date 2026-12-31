@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { categoryLabel, parentOf } from "@/lib/categories";
 import { hue, initial } from "@/lib/look";
 
 type Thread = {
@@ -14,7 +15,7 @@ export default function ThreadCard({ thread: t, href }: { thread: Thread; href: 
         <Link href={href} className="title break-words">{t.title}</Link>
         {t.body && <p className="excerpt muted mt-1 break-words text-sm">{t.body}</p>}
         <p className="muted mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-          <span className="tag" style={hue(t.category)}>{t.category}</span>
+          <span className="tag" style={hue(parentOf(t.category) ?? t.category)}>{categoryLabel(t.category)}</span>
           <span>{t.authorName}</span>
           <span><b className="text-(--ink)">{t.replyCount}</b> trả lời</span>
           {t.pinned && <span className="font-bold text-(--accent-ink)">Đã ghim</span>}

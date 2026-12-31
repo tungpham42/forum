@@ -1,6 +1,7 @@
 "use server";
 import { FieldValue } from "firebase-admin/firestore";
 import { revalidatePath } from "next/cache";
+import { childrenOf, leafOf, MAX_SUBCATEGORIES, parentOf, topLevel } from "@/lib/categories";
 import { adminAuth, db } from "@/lib/firebase-admin";
 import { isOwner, requireStaff } from "@/lib/session";
 import { getSettings, settingsRef } from "@/lib/settings";
@@ -47,25 +48,37 @@ export async function manageCategory(form: FormData) {
   const op = text(form, "op"), name = text(form, "name"), next = text(form, "next");
   const list = [...(await getSettings()).categories];
   const i = list.indexOf(name);
+  // a new category goes under the chosen parent; a renamed one stays where it is
+  const parent = op === "add" ? text(form, "parent") || null : parentOf(name);
+  if (op === "add" && parent && (!topLevel(list).includes(parent) || childrenOf(list, parent).length >= MAX_SUBCATEGORIES)) return;
+  const full = parent ? `${parent}/${next}` : next;
   // categories are reached by slug, so no two may share one (a rename may keep its own)
   const others = list.filter((_, j) => op !== "rename" || j !== i).map(categorySlug);
-  const free = (n: string) => n.length > 0 && n.length <= 30 && !n.includes("/") && !list.includes(n)
-    && !RESERVED.map(categorySlug).includes(categorySlug(n)) && !others.includes(categorySlug(n));
-  const inCategory = db().collection("threads").where("category", "==", name);
-  // a new name must not take over an existing thread's URL
-  const newUrl = op === "add" || (op === "rename" && categorySlug(next) !== categorySlug(name));
-  if (newUrl && free(next) && (await slugRef(categorySlug(next)).get()).exists) return;
-  if (op === "add" && free(next)) list.push(next);
-  else if (op === "up" && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
-  else if (op === "rename" && i >= 0 && free(next)) {
+  // only top-level names share the URL root with app routes and threads
+  const free = () => next.length > 0 && next.length <= 30 && !next.includes("/") && !list.includes(full)
+    && (!!parent || !RESERVED.map(categorySlug).includes(categorySlug(next))) && !others.includes(categorySlug(full));
+  const threadsIn = (c: string) => db().collection("threads").where("category", "==", c);
+  // a new top-level name must not take over an existing thread's URL
+  const newUrl = !parent && (op === "add" || (op === "rename" && categorySlug(next) !== categorySlug(name)));
+  if (newUrl && free() && (await slugRef(categorySlug(next)).get()).exists) return;
+  if (op === "add" && free()) list.push(full);
+  else if (op === "up" && i >= 0) {
+    // swap with the previous category on the same level
+    const j = list.findLastIndex((c, k) => k < i && parentOf(c) === parent);
+    if (j < 0) return;
+    [list[j], list[i]] = [list[i], list[j]];
+  } else if (op === "rename" && i >= 0 && free()) {
+    // renaming a parent also renames the path of each of its subcategories
+    const renames = new Map([name, ...childrenOf(list, name)].map((c) => [c, c === name ? full : `${full}/${leafOf(c)}`]));
     const writer = db().bulkWriter();
-    (await inCategory.get()).docs.forEach((d) => writer.update(d.ref, { category: next }));
+    for (const [from, to] of renames) (await threadsIn(from).get()).docs.forEach((d) => writer.update(d.ref, { category: to }));
     await writer.close();
-    list[i] = next;
-  } else if (op === "delete" && i >= 0 && list.length > 1 && (await inCategory.limit(1).get()).empty) list.splice(i, 1);
+    list.forEach((c, k) => { list[k] = renames.get(c) ?? c; });
+  } else if (op === "delete" && i >= 0 && !childrenOf(list, name).length && (parent || topLevel(list).length > 1)
+    && (await threadsIn(name).limit(1).get()).empty) list.splice(i, 1);
   else return;
   await settingsRef().set({ categories: list }, { merge: true });
-  await done(me, `đã ${OPS[op]} chuyên mục ${name || next}${op === "rename" ? ` → ${next}` : ""}`);
+  await done(me, `đã ${OPS[op]} chuyên mục ${name || full}${op === "rename" ? ` → ${full}` : ""}`);
 }
 
 export async function manageThread(form: FormData) {

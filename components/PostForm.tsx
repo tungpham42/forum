@@ -1,6 +1,7 @@
 "use client";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { State } from "@/app/actions";
+import CategoryOptions from "@/components/CategoryOptions";
 import Editor from "@/components/Editor";
 
 type Action = (state: State, form: FormData) => Promise<State>;
@@ -25,7 +26,7 @@ export default function PostForm({ action, categories }: { action: Action; categ
       {isThread && <>
         <input name="title" required maxLength={120} placeholder="Tiêu đề" aria-label="Tiêu đề" className="field" />
         <select name="category" aria-label="Chuyên mục" className="field">
-          {categories.map((c) => <option key={c}>{c}</option>)}
+          <CategoryOptions categories={categories} />
         </select>
       </>}
       <Editor onChange={setBody} onUploading={setUploading} resetKey={state.ok} />

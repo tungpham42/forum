@@ -6,6 +6,7 @@ import { createReply, deletePost, reportPost } from "@/app/actions";
 import DocumentPreviews from "@/components/DocumentPreviews";
 import PostForm from "@/components/PostForm";
 import ThreadList from "@/components/ThreadList";
+import { categoryLabel, parentOf } from "@/lib/categories";
 import { hue, initial } from "@/lib/look";
 import { db } from "@/lib/firebase-admin";
 import { getUser } from "@/lib/session";
@@ -66,7 +67,7 @@ export async function generateMetadata({ params }: Props) {
   const { title } = await getSettings();
   return t
     ? { title: `${t.title} | Diễn đàn ${title}`, description: String(t.body).slice(0, 160) }
-    : { title: `${category} | Diễn đàn ${title}` };
+    : { title: `${categoryLabel(category!)} | Diễn đàn ${title}` };
 }
 
 export default async function Page({ params }: Props) {
@@ -76,7 +77,7 @@ export default async function Page({ params }: Props) {
   return (
     <>
       <p className="mb-3 flex flex-wrap gap-2 text-sm">
-        <Link href={categoryPath(t.category)} className="tag" style={hue(t.category)}>{t.category}</Link>
+        <Link href={categoryPath(t.category)} className="tag" style={hue(parentOf(t.category) ?? t.category)}>{categoryLabel(t.category)}</Link>
         {t.locked && <span className="font-bold">Đã khóa</span>}
       </p>
       <h1 className="mb-5 text-3xl font-bold break-words sm:text-5xl">{t.title}</h1>

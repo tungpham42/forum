@@ -16,7 +16,7 @@ export const getSettings = cache(async () => {
     ogImage: "",
     closed: false,
     bannedWords: [] as string[],
-    categories: [...CATEGORIES] as string[],
+    categories: [...CATEGORIES],
     ...data,
     theme: normalizeTheme(data?.theme),
   };
