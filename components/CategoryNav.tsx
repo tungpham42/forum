@@ -15,7 +15,7 @@ export function CategoryHeader({ categories, counts, current }: { categories: st
   const children = childrenOf(categories, top);
   return (
     <>
-      <nav aria-label="Chuyên mục" className="cat-rail">
+      <nav aria-label="Chuyên mục" id="chuyen-muc" className="cat-rail">
         <Link href="/" className="chip">Tất cả</Link>
         {topLevel(categories).map((name) => (
           <Link key={name} href={categoryPath(name)} style={hue(name)} className="chip"

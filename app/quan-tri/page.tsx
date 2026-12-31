@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { LuFlag, LuMessagesSquare, LuReply } from "react-icons/lu";
 import { db } from "@/lib/firebase-admin";
 import { requireStaff } from "@/lib/session";
 
@@ -12,9 +14,14 @@ export default async function Dashboard() {
   ]);
   return (
     <>
-      <dl className="grid grid-cols-3 gap-3">
-        {Object.entries({ "Chủ đề": threads, "Trả lời": replies, "Báo cáo chờ xử lý": reports }).map(([k, v]) => (
-          <div key={k} className="card border-t-6 !border-t-(--accent) p-3 sm:p-4"><dt className="muted text-sm">{k}</dt><dd className="font-(family-name:--font-display) text-4xl font-bold">{v}</dd></div>
+      <dl className="grid gap-3 sm:grid-cols-3">
+        {([["Chủ đề", threads, LuMessagesSquare, "/chu-de"], ["Trả lời", replies, LuReply, "/chu-de"], ["Báo cáo chờ xử lý", reports, LuFlag, "/bao-cao"]] as const).map(([k, v, Icon, href]) => (
+          <div key={k} className="card relative p-4 hover:!border-(--accent)">
+            <dt className="muted flex items-center justify-between gap-2 text-sm font-semibold">
+              <Link href={`/quan-tri${href}`} className="after:absolute after:inset-0">{k}</Link><Icon aria-hidden className="text-xl text-(--accent-ink)" />
+            </dt>
+            <dd className="font-(family-name:--font-display) text-4xl font-extrabold">{v}</dd>
+          </div>
         ))}
       </dl>
       <h2 className="mb-2 mt-7 text-xl font-bold">Hoạt động quản trị</h2>
@@ -23,6 +30,7 @@ export default async function Dashboard() {
           const l = d.data();
           return <li key={d.id} className="py-2.5 break-words"><b>{l.name}</b> {l.action} <span className="muted">{l.at?.toDate().toISOString().slice(0, 16).replace("T", " ")} UTC</span></li>;
         })}
+        {!log.docs.length && <li className="py-3">Chưa có hoạt động nào.</li>}
       </ul>
     </>
   );

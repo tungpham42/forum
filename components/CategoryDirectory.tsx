@@ -21,7 +21,7 @@ export default function CategoryDirectory({ categories, counts, paths, canSort }
   return (
     <>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-2xl font-bold">Chuyên mục</h2>
+        <h2 className="text-2xl font-extrabold">Chuyên mục</h2>
         {canSort && <button type="button" className="chip" aria-pressed={sorting} onClick={() => setSorting(!sorting)}>{sorting ? "Xong" : "Sắp xếp"}</button>}
       </div>
       {active && <p className="muted mb-3 text-sm" role="status">{saving ? "Đang lưu…" : "Kéo tay cầm để đổi thứ tự. Thay đổi được lưu ngay cho mọi người."}</p>}

@@ -11,6 +11,7 @@ export default function PostForm({ action, categories }: { action: Action; categ
   const [state, dispatch, pending] = useActionState(action, {});
   const [body, setBody] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [title, setTitle] = useState("");
   const ref = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -24,15 +25,21 @@ export default function PostForm({ action, categories }: { action: Action; categ
       startTransition(() => dispatch(data));
     }}>
       {isThread && <>
-        <input name="title" required maxLength={120} placeholder="Tiêu đề" aria-label="Tiêu đề" className="field" />
-        <select name="category" aria-label="Chuyên mục" className="field">
-          <CategoryOptions categories={categories} />
-        </select>
+        <label className="block font-bold">
+          <span className="flex justify-between gap-2">Tiêu đề<span className="muted text-sm font-normal">{title.length}/120</span></span>
+          <input name="title" required maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Bạn muốn nói về điều gì?" className="field mt-1 text-lg font-normal" />
+        </label>
+        <label className="block font-bold">
+          Chuyên mục
+          <select name="category" className="field mt-1 font-normal">
+            <CategoryOptions categories={categories} />
+          </select>
+        </label>
       </>}
       <Editor onChange={setBody} onUploading={setUploading} resetKey={state.ok} />
       <input type="hidden" name="body" value={body} />
       <p role="alert" className="chip-danger text-sm empty:hidden">{state.error}</p>
-      <button disabled={pending || uploading || !body} className="btn">
+      <button disabled={pending || uploading || !body} className="btn w-full sm:w-auto">
         {uploading ? "Đang tải tệp lên" : pending ? "Đang đăng" : isThread ? "Đăng chủ đề" : "Gửi trả lời"}
       </button>
     </form>

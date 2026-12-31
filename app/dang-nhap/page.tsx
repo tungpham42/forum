@@ -9,6 +9,7 @@ import {
   type User,
 } from "firebase/auth";
 import { FcGoogle } from "react-icons/fc";
+import { LuEye, LuEyeOff } from "react-icons/lu";
 import { clientAuth } from "@/lib/firebase-client";
 
 // Firebase's own messages are in English, so they are replaced by error code
@@ -38,6 +39,7 @@ export default function Login() {
   const [isNew, setNew] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [reveal, setReveal] = useState(false);
 
   async function run(signIn: () => Promise<User>) {
     setBusy(true);
@@ -57,12 +59,13 @@ export default function Login() {
   }
 
   return (
-    <div className="card mx-auto mt-4 max-w-sm overflow-hidden sm:mt-10">
-      <div
-        aria-hidden
-        className="h-2.5 bg-linear-to-r from-(--accent) to-(--accent2)"
-      />
-      <div className="space-y-4 p-6">
+    <div className="card mx-auto grid max-w-4xl overflow-hidden md:mt-6 md:grid-cols-2">
+      <div className="tile-art flex items-end p-4 max-md:min-h-28 md:p-6">
+        <p className="rounded-[min(var(--radius),16px)] bg-(--surface) px-5 py-4 font-(family-name:--font-display) text-2xl leading-tight font-extrabold text-(--ink) md:text-4xl">
+          Còn một ghế trống cho bạn.
+        </p>
+      </div>
+      <div className="space-y-4 p-6 md:p-9">
         <h1 className="text-3xl font-bold">
           {isNew ? "Tạo tài khoản" : "Đăng nhập"}
         </h1>
@@ -100,6 +103,7 @@ export default function Login() {
               required
               maxLength={40}
               placeholder="Tên hiển thị"
+              aria-label="Tên hiển thị"
               className="field"
             />
           )}
@@ -108,16 +112,25 @@ export default function Login() {
             type="email"
             required
             placeholder="Email"
+            aria-label="Email"
+            autoComplete="email"
             className="field"
           />
-          <input
-            name="password"
-            type="password"
-            required
-            minLength={6}
-            placeholder="Mật khẩu"
-            className="field"
-          />
+          <div className="relative">
+            <input
+              name="password"
+              type={reveal ? "text" : "password"}
+              required
+              minLength={6}
+              placeholder="Mật khẩu"
+              aria-label="Mật khẩu"
+              autoComplete={isNew ? "new-password" : "current-password"}
+              className="field !pr-12"
+            />
+            <button type="button" aria-label="Hiện mật khẩu" aria-pressed={reveal} onClick={() => setReveal(!reveal)} className="muted absolute inset-y-0 right-0 grid w-12 place-items-center">
+              {reveal ? <LuEyeOff aria-hidden /> : <LuEye aria-hidden />}
+            </button>
+          </div>
           <button disabled={busy} className="btn w-full">
             {isNew ? "Tạo tài khoản" : "Đăng nhập"}
           </button>

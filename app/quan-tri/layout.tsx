@@ -7,9 +7,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (role === "admin") links.push(["/nguoi-dung", "Người dùng"], ["/chuyen-muc", "Chuyên mục"], ["/giao-dien", "Giao diện"], ["/cai-dat", "Cài đặt"]);
   return (
     <>
-      <h1 className="mb-3 text-3xl font-bold">Quản trị</h1>
-      <AdminNav links={links} />
-      {children}
+      <h1 className="mb-4 text-3xl font-extrabold sm:text-4xl">Quản trị</h1>
+      <div className="grid items-start gap-5 lg:grid-cols-[13rem_minmax(0,1fr)]">
+        <div className="min-w-0 lg:contents"><AdminNav links={links} /></div>
+        <div className="min-w-0">{children}</div>
+      </div>
     </>
   );
 }

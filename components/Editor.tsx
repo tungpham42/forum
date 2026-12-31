@@ -10,6 +10,7 @@ import {
 } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useEffect, useRef, useState } from "react";
+import { LuBold, LuCode, LuHeading2, LuHeading3, LuImage, LuItalic, LuLink, LuList, LuListOrdered, LuPaperclip, LuQuote, LuRedo2, LuStrikethrough, LuUnderline, LuUndo2 } from "react-icons/lu";
 import DocumentPreviews from "@/components/DocumentPreviews";
 import { Attachment, Image, Video } from "@/components/media";
 import { DOCUMENT_EXTENSIONS } from "@/lib/documents";
@@ -60,68 +61,68 @@ const ALIGN_TOOLS: Tool[] = ALIGNMENTS.map((align) => ({
 const TOOLS: Tool[] = [
   {
     label: "In đậm",
-    text: <b>B</b>,
+    text: <LuBold aria-hidden />,
     active: (e) => e.isActive("bold"),
     run: (e) => e.chain().focus().toggleBold().run(),
   },
   {
     label: "In nghiêng",
-    text: <i>I</i>,
+    text: <LuItalic aria-hidden />,
     active: (e) => e.isActive("italic"),
     run: (e) => e.chain().focus().toggleItalic().run(),
   },
   {
     label: "Gạch chân",
-    text: <u>U</u>,
+    text: <LuUnderline aria-hidden />,
     active: (e) => e.isActive("underline"),
     run: (e) => e.chain().focus().toggleUnderline().run(),
   },
   {
     label: "Gạch ngang",
-    text: <s>S</s>,
+    text: <LuStrikethrough aria-hidden />,
     active: (e) => e.isActive("strike"),
     run: (e) => e.chain().focus().toggleStrike().run(),
   },
   {
     label: "Tiêu đề",
-    text: "H2",
+    text: <LuHeading2 aria-hidden />,
     active: (e) => e.isActive("heading", { level: 2 }),
     run: (e) => e.chain().focus().toggleHeading({ level: 2 }).run(),
   },
   {
     label: "Tiêu đề phụ",
-    text: "H3",
+    text: <LuHeading3 aria-hidden />,
     active: (e) => e.isActive("heading", { level: 3 }),
     run: (e) => e.chain().focus().toggleHeading({ level: 3 }).run(),
   },
   {
     label: "Danh sách dấu đầu dòng",
-    text: "• Mục",
+    text: <LuList aria-hidden />,
     active: (e) => e.isActive("bulletList"),
     run: (e) => e.chain().focus().toggleBulletList().run(),
   },
   {
     label: "Danh sách đánh số",
-    text: "1. Mục",
+    text: <LuListOrdered aria-hidden />,
     active: (e) => e.isActive("orderedList"),
     run: (e) => e.chain().focus().toggleOrderedList().run(),
   },
   {
     label: "Trích dẫn",
-    text: "❝",
+    text: <LuQuote aria-hidden />,
     active: (e) => e.isActive("blockquote"),
     run: (e) => e.chain().focus().toggleBlockquote().run(),
   },
   {
     label: "Khối mã",
-    text: "</>",
+    text: <LuCode aria-hidden />,
     active: (e) => e.isActive("codeBlock"),
     run: (e) => e.chain().focus().toggleCodeBlock().run(),
   },
   ...ALIGN_TOOLS,
-  { label: "Liên kết", text: "Liên kết", active: (e) => e.isActive("link"), run: setLink },
-  { label: "Hoàn tác", text: "↶", run: (e) => e.chain().focus().undo().run() },
-  { label: "Làm lại", text: "↷", run: (e) => e.chain().focus().redo().run() },
+  { label: "Liên kết", text: <LuLink aria-hidden />, active: (e) => e.isActive("link"), run: setLink },
+  { label: "Hoàn tác", text: <LuUndo2 aria-hidden />, run: (e) => e.chain().focus().undo().run() },
+  { label: "Làm lại", text: <LuRedo2 aria-hidden />, run: (e) => e.chain().focus().redo().run() },
 ];
 
 function setLink(editor: TiptapEditor) {
@@ -289,7 +290,7 @@ export default function Editor({ onChange, onUploading, resetKey }: Props) {
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => picker.current?.click()}
         >
-          Ảnh/Video
+          <LuImage aria-hidden />Ảnh/Video
         </button>
         <button
           type="button"
@@ -299,7 +300,7 @@ export default function Editor({ onChange, onUploading, resetKey }: Props) {
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => documentPicker.current?.click()}
         >
-          Tài liệu
+          <LuPaperclip aria-hidden />Tài liệu
         </button>
         <input
           ref={picker}

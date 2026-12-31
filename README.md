@@ -15,7 +15,7 @@ Tài liệu: thành viên đính kèm PDF, DOCX hoặc TXT (tối đa 10 MB) b�
 
 Nhận diện trang: tại `/quan-tri/cai-dat`, quản trị viên có thể đặt mô tả, favicon (PNG, 256×256 hoặc 512×512) và ảnh Open Graph (PNG hoặc JPG, 1200×630). Ảnh được tải lên Cloudinary; bấm “Lưu cài đặt” để áp dụng.
 
-Giao diện: quản trị viên có thể đổi màu sắc, phông chữ, bố cục chủ đề, kiểu thẻ và biểu ngữ trang chủ tại `/quan-tri/giao-dien`, có xem trước trực tiếp. Các phông chữ khác “Phông của thiết bị” được tải từ Google Fonts.
+Giao diện: quản trị viên có thể đổi màu sắc, phông chữ, nền, kiểu thẻ, thanh đầu trang, biểu ngữ, cột bên lề, kiểu chuyên mục và bố cục danh sách tại `/quan-tri/giao-dien`, với các mẫu có sẵn và xem trước trực tiếp. Mỗi người đọc cũng có thể tự chọn sáng/tối, bố cục, bảng màu, cỡ chữ và giảm chuyển động bằng nút bảng màu trên đầu trang (lưu trong cookie của trình duyệt). Các phông chữ khác “Phông thiết bị” được tải từ Google Fonts.
 
 Khi triển khai, đặt các biến tương tự trên máy chủ lưu trữ và thêm tên miền vào danh sách Authorized domains của Firebase Auth.
 
