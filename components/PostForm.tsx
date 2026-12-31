@@ -1,17 +1,23 @@
 "use client";
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { State } from "@/app/actions";
+import { signInApartment } from "@/app/dang-nhap/actions";
+import ApartmentField from "@/components/ApartmentField";
 import CategoryOptions from "@/components/CategoryOptions";
 import Editor from "@/components/Editor";
 
 type Action = (state: State, form: FormData) => Promise<State>;
 
-export default function PostForm({ action, categories }: { action: Action; categories?: string[] }) {
+// `apartment` is left out for staff, who post under their own account
+type Props = { action: Action; categories?: string[]; apartment?: string };
+
+export default function PostForm({ action, categories, apartment }: Props) {
   const isThread = !!categories;
   const [state, dispatch, pending] = useActionState(action, {});
   const [body, setBody] = useState("");
   const [uploading, setUploading] = useState(false);
   const [title, setTitle] = useState("");
+  const [apartmentError, setApartmentError] = useState("");
   const ref = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -24,6 +30,16 @@ export default function PostForm({ action, categories }: { action: Action; categ
       const data = new FormData(e.currentTarget);
       startTransition(() => dispatch(data));
     }}>
+      {apartment !== undefined && <label className="block font-bold">
+        Số căn hộ
+        {/* signs in as soon as the number is typed, because uploads need it before the post is sent */}
+        <ApartmentField defaultValue={apartment} onBlur={async (e) => {
+          const { value } = e.target;
+          setApartmentError(value ? (await signInApartment(value)) ?? "" : "");
+        }} />
+        <span className="muted block text-sm font-normal">Nhập số căn hộ trước khi thêm ảnh, video hoặc tài liệu.</span>
+        <span role="alert" className="chip-danger block text-sm font-normal empty:hidden">{apartmentError}</span>
+      </label>}
       {isThread && <>
         <label className="block font-bold">
           <span className="flex justify-between gap-2">Tiêu đề<span className="muted text-sm font-normal">{title.length}/120</span></span>

@@ -1,11 +1,14 @@
 // Browser-side upload straight to Cloudinary, signed by /api/tai-len.
 import { documentKind, MAX_DOCUMENT_MB } from "@/lib/documents";
 
+const SIGN_IN_FIRST = "Hãy nhập số căn hộ hợp lệ trước khi tải tệp lên.";
+
 export type Upload = { type: "image" | "video"; url: string } | { type: "document"; url: string; name: string };
 
 async function send(file: File, type: "image" | "video" | "raw"): Promise<string> {
   // documents are signed for their own list of formats
   const sign = await fetch(type === "raw" ? "/api/tai-len?loai=tai-lieu" : "/api/tai-len", { method: "POST" });
+  if (sign.status === 401) throw new Error(SIGN_IN_FIRST);
   if (!sign.ok) throw new Error();
   const { params, signature, apiKey, cloudName } = await sign.json();
   const data = new FormData();
@@ -33,8 +36,9 @@ export async function uploadFile(file: File): Promise<Upload> {
   let url: string;
   try {
     url = await send(file, type === "document" ? "raw" : type);
-  } catch {
-    throw new Error(`Không tải được ${kind} lên. Vui lòng thử lại.`);
+  } catch (e) {
+    const { message } = e as Error;
+    throw new Error(message === SIGN_IN_FIRST ? message : `Không tải được ${kind} lên. Vui lòng thử lại.`);
   }
   if (type === "document") return { type, url, name: file.name };
   // phones record .mov, which not every browser plays, so ask Cloudinary for H.264 MP4

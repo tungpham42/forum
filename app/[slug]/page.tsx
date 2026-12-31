@@ -75,8 +75,7 @@ export default async function Page({ params }: Props) {
       {replies.docs.map((d, i) => <Post key={d.id} p={d.data()} number={i + 1} byOwner={d.data().authorId === t.authorId} {...actions(d.data().authorId, d.id)} />)}
       <div id="tra-loi" className="mt-8">
         {t.locked ? <p className="card p-4">Chủ đề này đã bị khóa.</p>
-          : user ? <><h2 className="mb-3 text-xl font-extrabold">Viết trả lời</h2><PostForm action={createReply.bind(null, id)} /></>
-          : <div className="card p-6 text-center"><p className="mb-3 font-semibold">Muốn góp chuyện? Đăng nhập để trả lời.</p><Link href="/dang-nhap" className="btn">Đăng nhập để trả lời</Link></div>}
+          : <><h2 className="mb-3 text-xl font-extrabold">Viết trả lời</h2><PostForm action={createReply.bind(null, id)} apartment={user?.isStaff ? undefined : user?.name ?? ""} /></>}
       </div>
     </div>
   );

@@ -26,6 +26,8 @@ export async function manageUser(form: FormData) {
   const me = await requireStaff(true);
   const uid = text(form, "uid"), op = text(form, "op");
   if (!validId(uid) || uid === me.uid || isOwner(uid)) return;
+  // apartments have no account, so they can only be muted
+  if (uid.startsWith("apt_") && op !== "mute" && op !== "unmute") return;
   const ref = db().collection("users").doc(uid);
   if (op === "role") {
     const role = text(form, "role");

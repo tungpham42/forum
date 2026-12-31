@@ -1,6 +1,7 @@
 import type { UserRecord } from "firebase-admin/auth";
 import { manageUser } from "@/app/quan-tri/actions";
 import Confirm from "@/components/Confirm";
+import { parseApartment } from "@/lib/apartment";
 import { adminAuth, db } from "@/lib/firebase-admin";
 import { ROLES } from "@/lib/roles";
 import { isOwner, requireStaff, type Role } from "@/lib/session";
@@ -9,7 +10,10 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
   const me = await requireStaff(true);
   const { q, page } = await searchParams;
   let users: UserRecord[] = [], next: string | undefined;
-  if (q) {
+  const apartment = parseApartment(q);
+  const muted = apartment ? !!(await db().collection("users").doc(`apt_${apartment}`).get()).data()?.muted : false;
+  if (apartment) users = [];
+  else if (q) {
     const find = q.includes("@") ? adminAuth().getUserByEmail(q) : adminAuth().getUser(q);
     users = await find.then((u) => [u], () => []);
   } else ({ users, pageToken: next } = await adminAuth().listUsers(50, page));
@@ -17,10 +21,17 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
   return (
     <>
       <form className="mb-4 flex gap-2">
-        <input name="q" defaultValue={q} placeholder="Email chính xác hoặc ID người dùng" aria-label="Tìm người dùng" className="field" />
+        <input name="q" defaultValue={q} placeholder="Số căn hộ, email chính xác hoặc ID người dùng" aria-label="Tìm người dùng" className="field" />
         <button className="btn">Tìm kiếm</button>
       </form>
-      {!users.length && <p>Không tìm thấy người dùng nào.</p>}
+      {apartment && (
+        <form action={manageUser} className="card mb-3 flex flex-wrap items-center gap-2 p-4 text-sm">
+          <p className="mr-auto"><b>Căn hộ {apartment}</b>{muted && ", bị cấm đăng bài"}</p>
+          <input type="hidden" name="uid" value={`apt_${apartment}`} />
+          <button className="chip" name="op" value={muted ? "unmute" : "mute"}>{muted ? "Bỏ cấm đăng" : "Cấm đăng bài"}</button>
+        </form>
+      )}
+      {!apartment && !users.length && <p>Không tìm thấy người dùng nào.</p>}
       {users.map((u, i) => {
         const data = docs[i]?.data();
         const locked = u.uid === me.uid || isOwner(u.uid);

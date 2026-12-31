@@ -2,17 +2,24 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { APARTMENT_ERROR, parseApartment } from "@/lib/apartment";
 import { db } from "@/lib/firebase-admin";
 import { cleanRichText } from "@/lib/rich-text";
-import { getUser } from "@/lib/session";
+import { apartmentUser, getUser, startApartmentSession } from "@/lib/session";
 import { censor, getSettings } from "@/lib/settings";
 import { claimSlug, threadPath } from "@/lib/slug";
 
 export type State = { error?: string; ok?: number };
 
 async function readPost(form: FormData) {
-  const user = await getUser();
-  if (!user) return { error: "Hãy đăng nhập để đăng bài." };
+  let user = await getUser();
+  // residents give their apartment number with every post, which also signs them in
+  if (!user?.isStaff) {
+    const number = parseApartment(form.get("apartment"));
+    if (!number) return { error: APARTMENT_ERROR };
+    await startApartmentSession(number);
+    user = await apartmentUser(number);
+  }
   if (user.muted) return { error: "Tài khoản của bạn hiện không thể đăng bài." };
   const { closed, bannedWords } = await getSettings();
   if (closed && !user.isStaff) return { error: "Chức năng đăng bài đang tạm đóng." };

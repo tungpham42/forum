@@ -1,17 +1,15 @@
-import { redirect } from "next/navigation";
 import { createThread } from "@/app/actions";
 import PostForm from "@/components/PostForm";
 import { getUser } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
 
 export default async function NewThread() {
-  if (!(await getUser())) redirect("/dang-nhap");
-  const { categories } = await getSettings();
+  const [user, { categories }] = await Promise.all([getUser(), getSettings()]);
   return (
     <div className="mx-auto grid max-w-5xl items-start gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
       <div className="min-w-0">
         <h1 className="mb-4 text-3xl font-extrabold sm:text-5xl">Chủ đề mới</h1>
-        <PostForm action={createThread} categories={categories} />
+        <PostForm action={createThread} categories={categories} apartment={user?.isStaff ? undefined : user?.name ?? ""} />
       </div>
       <aside className="card p-5 text-sm lg:mt-16">
         <h2 className="mb-2 text-lg font-extrabold">Để dễ được trả lời</h2>

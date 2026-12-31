@@ -58,7 +58,7 @@ export default async function ThreadList({ category: c }: { category?: string })
         <div className="m-3 rounded-[min(var(--radius),14px)] bg-(--surface) p-4 text-(--ink)">
           <p className="side-title">Bạn đang nghĩ gì?</p>
           <p className="muted mt-1 text-sm">Một câu hỏi ngắn cũng đủ để bắt đầu cuộc trò chuyện.</p>
-          <Link href={user ? "/dang-bai" : "/dang-nhap"} className="btn mt-3 w-full"><LuPenLine aria-hidden />{user ? "Tạo chủ đề" : "Đăng nhập để đăng"}</Link>
+          <Link href="/dang-bai" className="btn mt-3 w-full"><LuPenLine aria-hidden />Tạo chủ đề</Link>
         </div>
       </div>
       {busiest.length > 0 && (
