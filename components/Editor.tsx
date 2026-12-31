@@ -10,8 +10,10 @@ import {
 } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useEffect, useRef, useState } from "react";
-import { Image, Video } from "@/components/media";
-import { isMedia, uploadMedia } from "@/lib/upload";
+import DocumentPreviews from "@/components/DocumentPreviews";
+import { Attachment, Image, Video } from "@/components/media";
+import { DOCUMENT_EXTENSIONS } from "@/lib/documents";
+import { isAttachable, uploadFile } from "@/lib/upload";
 
 type Tool = {
   label: string;
@@ -155,6 +157,7 @@ export default function Editor({ onChange, onUploading, resetKey }: Props) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const picker = useRef<HTMLInputElement>(null);
+  const documentPicker = useRef<HTMLInputElement>(null);
   const busy = useRef(false);
   // editorProps are set up once, so paste and drop reach the current editor through this
   const addFiles = useRef<(files: File[], at?: number) => void>(() => {});
@@ -169,6 +172,7 @@ export default function Editor({ onChange, onUploading, resetKey }: Props) {
       Placeholder.configure({ placeholder: "Viết nội dung của bạn" }),
       Image,
       Video,
+      Attachment,
       TextAlign.configure({
         types: ["paragraph", "heading", "image", "video"],
         alignments: [...ALIGNMENTS],
@@ -183,7 +187,7 @@ export default function Editor({ onChange, onUploading, resetKey }: Props) {
       },
       handlePaste: (_, event) => {
         const data = event.clipboardData;
-        const files = Array.from(data?.files ?? []).filter(isMedia);
+        const files = Array.from(data?.files ?? []).filter(isAttachable);
         // office apps add a picture of the copied text: paste the text then
         if (!files.length || data?.getData("text/plain")) return false;
         addFiles.current(files);
@@ -218,13 +222,18 @@ export default function Editor({ onChange, onUploading, resetKey }: Props) {
     onUploading(true);
     for (const file of files) {
       try {
-        const { type, url } = await uploadMedia(file);
+        const upload = await uploadFile(file);
         if (editor.isDestroyed) return;
-        // insert after any selection, and leave the cursor below the media so typing doesn't replace it
+        // insert after any selection, and leave the cursor below the file so typing doesn't replace it
         const end = editor.state.selection.to;
         editor
           .chain()
-          .insertContentAt(end, { type, attrs: { src: url } })
+          .insertContentAt(
+            end,
+            upload.type === "document"
+              ? { type: "attachment", attrs: { src: upload.url, name: upload.name } }
+              : { type: upload.type, attrs: { src: upload.url } },
+          )
           .command(({ tr, state }) => {
             const after = tr.selection.to;
             let next = Selection.findFrom(tr.doc.resolve(after), 1, true);
@@ -282,6 +291,16 @@ export default function Editor({ onChange, onUploading, resetKey }: Props) {
         >
           Ảnh/Video
         </button>
+        <button
+          type="button"
+          title="Thêm tài liệu PDF, DOCX hoặc TXT"
+          aria-label="Thêm tài liệu PDF, DOCX hoặc TXT"
+          disabled={!editor || uploading}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => documentPicker.current?.click()}
+        >
+          Tài liệu
+        </button>
         <input
           ref={picker}
           type="file"
@@ -293,8 +312,21 @@ export default function Editor({ onChange, onUploading, resetKey }: Props) {
             e.target.value = "";
           }}
         />
+        <input
+          ref={documentPicker}
+          type="file"
+          accept={DOCUMENT_EXTENSIONS.map((ext) => `.${ext}`).join(",")}
+          multiple
+          hidden
+          onChange={(e) => {
+            add(Array.from(e.target.files ?? []));
+            e.target.value = "";
+          }}
+        />
       </div>
-      <EditorContent editor={editor} />
+      <DocumentPreviews>
+        <EditorContent editor={editor} />
+      </DocumentPreviews>
       <p role="status" className="muted px-3 pb-2 text-sm empty:hidden">
         {uploading ? "Đang tải tệp lên" : ""}
       </p>

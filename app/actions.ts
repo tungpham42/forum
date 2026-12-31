@@ -21,8 +21,8 @@ async function readPost(form: FormData) {
   if (input.length > 50000) return { error: "Bài viết quá dài." };
   const { body, bodyHtml, mediaCount, thumbUrl } = cleanRichText(input, bannedWords);
   // a post can be media with no words
-  if ((!body && !mediaCount) || body.length > 10000) return { error: "Hãy viết từ 1 đến 10.000 ký tự, hoặc thêm ảnh hay video." };
-  if (mediaCount > 10) return { error: "Mỗi bài viết chỉ được chứa tối đa 10 ảnh và video." };
+  if ((!body && !mediaCount) || body.length > 10000) return { error: "Hãy viết từ 1 đến 10.000 ký tự, hoặc thêm ảnh, video hay tài liệu." };
+  if (mediaCount > 10) return { error: "Mỗi bài viết chỉ được chứa tối đa 10 tệp đính kèm." };
   return {
     post: { body, bodyHtml, thumbUrl, authorId: user.uid, authorName: user.name, createdAt: FieldValue.serverTimestamp() },
   };
@@ -93,6 +93,6 @@ export async function reportPost(threadId: string, replyId: string | null) {
   // one report per member per post
   await db().collection("reports").doc(`${user.uid}_${replyId ?? threadId}`).set({
     threadId, replyId, reporter: user.name, authorName: post.authorName,
-    excerpt: String(post.body).slice(0, 300) || "(chỉ có ảnh hoặc video)", at: FieldValue.serverTimestamp(),
+    excerpt: String(post.body).slice(0, 300) || "(chỉ có tệp đính kèm)", at: FieldValue.serverTimestamp(),
   });
 }

@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import type { DocumentData } from "firebase-admin/firestore";
 import { createReply, deletePost, reportPost } from "@/app/actions";
+import DocumentPreviews from "@/components/DocumentPreviews";
 import PostForm from "@/components/PostForm";
 import ThreadList from "@/components/ThreadList";
 import { hue, initial } from "@/lib/look";
@@ -22,7 +23,7 @@ function Post({ p, onDelete, onReport }: { p: DocumentData; onDelete?: () => Pro
       </header>
       {/* bodyHtml is sanitized on the server before it is saved; older posts only have plain text */}
       {p.bodyHtml
-        ? <div className="rich mt-3" dangerouslySetInnerHTML={{ __html: p.bodyHtml }} />
+        ? <DocumentPreviews><div className="rich mt-3" dangerouslySetInnerHTML={{ __html: p.bodyHtml }} /></DocumentPreviews>
         : <p className="mt-3 whitespace-pre-wrap break-words leading-relaxed">{p.body}</p>}
       {/* posts made before media moved into the body */}
       {p.imageUrl && <img src={p.imageUrl} alt={`Ảnh của ${p.authorName}`} className="mt-3 max-h-96 max-w-full rounded-[min(var(--radius),14px)]" />}

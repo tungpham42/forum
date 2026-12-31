@@ -22,3 +22,18 @@ export const Video = Node.create({
   parseHTML: () => source("video"),
   renderHTML: ({ HTMLAttributes }) => ["video", mergeAttributes(HTMLAttributes, { controls: "", preload: "metadata", playsinline: "" })],
 });
+
+// An attachment is a plain link to the file, so it still downloads without JavaScript.
+export const Attachment = Node.create({
+  name: "attachment",
+  group: "block",
+  atom: true,
+  draggable: true,
+  addAttributes: () => ({
+    src: { default: null, parseHTML: (el) => el.getAttribute("href"), renderHTML: ({ src }) => ({ href: src }) },
+    name: { default: "", parseHTML: (el) => el.textContent, renderHTML: () => ({}) },
+  }),
+  // ahead of the link mark, which would otherwise claim the <a>
+  parseHTML: () => [{ tag: 'a[data-doc][href^="https://res.cloudinary.com/"]', priority: 100 }],
+  renderHTML: ({ node, HTMLAttributes }) => ["a", mergeAttributes(HTMLAttributes, { "data-doc": "" }), node.attrs.name],
+});
