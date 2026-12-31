@@ -11,7 +11,7 @@ export const OPTIONS = {
   header: { glass: "Kính mờ", floating: "Nổi", solid: "Phủ màu" },
   banner: { tiles: "Gạch bông", aurora: "Cực quang", poster: "Áp phích", slim: "Thu gọn" },
   sidebar: { right: "Bên phải", left: "Bên trái", none: "Ẩn" },
-  cats: { cards: "Thẻ cây", tiles: "Ô màu", list: "Danh sách" },
+  cats: { cards: "Thẻ", tiles: "Ô màu", list: "Danh sách" },
 } as const;
 
 type Options = typeof OPTIONS;

@@ -181,8 +181,8 @@ body.backdrop { min-height: 100dvh; background-attachment: fixed; }
 
   /* Categories. Each family takes one --hue, inherited by its subcategories. */
   /* A grid, not columns, so the saved order reads left to right and matches where a card is dropped. */
-  .cat-directory { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); align-items: start; gap: 1rem; margin-bottom: 2rem; }
-  .cat-card { position: relative; overflow: hidden; transition: border-color 0.18s; }
+  .cat-directory { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); grid-auto-rows: 1fr; gap: 1rem; margin-bottom: 2rem; }
+  .cat-card { display: flex; flex-direction: column; position: relative; overflow: hidden; transition: border-color 0.18s; }
   .cat-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: linear-gradient(90deg, oklch(0.62 0.19 var(--hue)), oklch(0.7 0.16 calc(var(--hue) + 55))); }
   .cat-card:hover { border-color: oklch(0.62 0.17 var(--hue)); }
   .cat-head { display: flex; align-items: center; gap: 0.85rem; padding: 1.25rem 1rem 1rem; }
@@ -195,14 +195,15 @@ body.backdrop { min-height: 100dvh; background-attachment: fixed; }
     background: linear-gradient(135deg, oklch(0.58 0.2 var(--hue)), oklch(0.46 0.17 calc(var(--hue) + 55)));
     box-shadow: 0 10px 20px -10px oklch(0.55 0.2 var(--hue));
   }
-  /* The trunk drops from the middle of the mark; each row draws its own elbow. */
-  .cat-tree { margin: -0.5rem 0 0; padding: 0 0.75rem 0.75rem 2.6rem; }
-  .cat-tree li { position: relative; padding: 0.2rem 0 0.2rem 1.25rem; }
-  .cat-tree li::before, .cat-tree li::after { content: ""; position: absolute; left: 0; border-color: oklch(0.65 0.12 var(--hue) / 0.6); }
-  .cat-tree li::before { top: 0; width: 0.9rem; height: 50%; border-left-width: 2px; border-bottom-width: 2px; border-bottom-left-radius: 8px; }
-  .cat-tree li:not(:last-child)::after { top: 0; bottom: 0; border-left-width: 2px; }
-  .cat-tree .cat-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.75rem; padding: 0.4rem 0.75rem; font-weight: 600; border-radius: min(var(--radius), 14px); }
-  .cat-tree a.cat-row:hover { background: oklch(0.65 0.15 var(--hue) / 0.16); }
+  /* Subcategories: two rows of chips and a peek at the third, then it scrolls. The height never depends on how many there are. */
+  .cat-subs { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.4rem; height: 7.25rem; margin: auto 0.75rem 0.75rem; padding: 0.25rem; overflow-y: auto; scrollbar-width: thin; }
+  .cat-subs li { min-width: 0; max-width: 100%; }
+  .cat-sub { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 2.75rem; padding: 0.35rem 0.75rem; font-size: 0.9rem; font-weight: 600; border-radius: var(--radius-pill); background: oklch(0.65 0.15 var(--hue) / 0.1); }
+  a.cat-sub:hover { background: oklch(0.65 0.15 var(--hue) / 0.25); }
+  .cat-sub-all { box-shadow: inset 0 0 0 1.5px oklch(0.65 0.14 var(--hue) / 0.55); }
+  /* Sorting needs every subcategory in view, one per line. The grid still keeps the cards level. */
+  .cat-directory.is-sorting .cat-subs { flex-direction: column; flex-wrap: nowrap; align-content: stretch; height: auto; margin-top: 0; overflow: visible; }
+  .cat-subs li.dragging { background: var(--surface); border-radius: var(--radius-pill); box-shadow: 0 18px 36px -18px color-mix(in oklab, var(--ink) 55%, transparent); }
   .cat-count { min-width: 1.75rem; padding: 0 0.45rem; text-align: center; font-size: 0.75rem; font-weight: 700; border-radius: 999px; background: oklch(0.65 0.15 var(--hue) / 0.2); }
 
   .cat-rail { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.25rem; margin-bottom: 1rem; }
@@ -370,10 +371,9 @@ body.backdrop { min-height: 100dvh; background-attachment: fixed; }
   [data-cats="list"] .cat-card::before { inset: 0 auto 0 0; width: 5px; height: auto; }
   [data-cats="list"] .cat-head { padding: 0.65rem 1rem; }
   [data-cats="list"] .cat-mark { width: 2.5rem; height: 2.5rem; font-size: 1.15rem; }
-  :is([data-cats="list"], [data-cats="tiles"]) .cat-tree { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0 1rem 0.9rem; }
-  :is([data-cats="list"], [data-cats="tiles"]) .cat-tree li { padding: 0; }
-  :is([data-cats="list"], [data-cats="tiles"]) .cat-tree li::before, :is([data-cats="list"], [data-cats="tiles"]) .cat-tree li::after { display: none; }
-  :is([data-cats="list"], [data-cats="tiles"]) .cat-row { gap: 0.4rem; min-height: 2.5rem; font-size: 0.875rem; background: color-mix(in oklab, var(--surface) 75%, transparent); border: 1.5px solid var(--line); }
+  /* a list row has the width for one line of chips, scrolled sideways */
+  [data-cats="list"] .cat-directory:not(.is-sorting) .cat-subs { flex-wrap: nowrap; height: auto; margin-bottom: 0.4rem; overflow-x: auto; }
+  [data-cats="list"] .cat-directory:not(.is-sorting) .cat-subs li { flex: none; }
   [data-cats="tiles"] .cat-directory { grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
   [data-cats="tiles"] .cat-card { background: light-dark(oklch(0.93 0.07 var(--hue)), oklch(0.33 0.09 var(--hue))); }
   [data-cats="tiles"] .cat-card::before { inset: -1.5rem -1.5rem auto auto; width: 7rem; height: 7rem; background: oklch(0.62 0.19 var(--hue)); opacity: 0.35; mask: var(--tile) center / 100%; }

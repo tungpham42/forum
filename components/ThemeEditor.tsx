@@ -138,6 +138,9 @@ export default function ThemeEditor({ saved, title }: { saved: Theme; title: str
                   <span className="cat-mark">C</span>
                   <span><span className="cat-name">Chung</span><span className="muted block text-sm">12 chủ đề</span></span>
                 </div>
+                <ul className="cat-subs">
+                  <li><span className="cat-sub cat-sub-all">Tất cả<span className="cat-count">12</span></span></li>
+                </ul>
               </div>
             </div>
             <ul className="threads">
