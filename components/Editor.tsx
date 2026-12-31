@@ -31,8 +31,14 @@ const ALIGN_ICONS: Record<Alignment, string> = {
   right: "M2 3h12M7 8h7M4 13h10",
 };
 
+const ALIGN_LABELS: Record<Alignment, string> = {
+  left: "Căn trái",
+  center: "Căn giữa",
+  right: "Căn phải",
+};
+
 const ALIGN_TOOLS: Tool[] = ALIGNMENTS.map((align) => ({
-  label: `Align ${align}`,
+  label: ALIGN_LABELS[align],
   text: (
     <svg aria-hidden="true" viewBox="0 0 16 16" className="mx-auto size-4">
       <path d={ALIGN_ICONS[align]} stroke="currentColor" strokeWidth="1.75" />
@@ -51,74 +57,74 @@ const ALIGN_TOOLS: Tool[] = ALIGNMENTS.map((align) => ({
 
 const TOOLS: Tool[] = [
   {
-    label: "Bold",
+    label: "In đậm",
     text: <b>B</b>,
     active: (e) => e.isActive("bold"),
     run: (e) => e.chain().focus().toggleBold().run(),
   },
   {
-    label: "Italic",
+    label: "In nghiêng",
     text: <i>I</i>,
     active: (e) => e.isActive("italic"),
     run: (e) => e.chain().focus().toggleItalic().run(),
   },
   {
-    label: "Underline",
+    label: "Gạch chân",
     text: <u>U</u>,
     active: (e) => e.isActive("underline"),
     run: (e) => e.chain().focus().toggleUnderline().run(),
   },
   {
-    label: "Strikethrough",
+    label: "Gạch ngang",
     text: <s>S</s>,
     active: (e) => e.isActive("strike"),
     run: (e) => e.chain().focus().toggleStrike().run(),
   },
   {
-    label: "Heading",
+    label: "Tiêu đề",
     text: "H2",
     active: (e) => e.isActive("heading", { level: 2 }),
     run: (e) => e.chain().focus().toggleHeading({ level: 2 }).run(),
   },
   {
-    label: "Subheading",
+    label: "Tiêu đề phụ",
     text: "H3",
     active: (e) => e.isActive("heading", { level: 3 }),
     run: (e) => e.chain().focus().toggleHeading({ level: 3 }).run(),
   },
   {
-    label: "Bulleted list",
-    text: "• List",
+    label: "Danh sách dấu đầu dòng",
+    text: "• Mục",
     active: (e) => e.isActive("bulletList"),
     run: (e) => e.chain().focus().toggleBulletList().run(),
   },
   {
-    label: "Numbered list",
-    text: "1. List",
+    label: "Danh sách đánh số",
+    text: "1. Mục",
     active: (e) => e.isActive("orderedList"),
     run: (e) => e.chain().focus().toggleOrderedList().run(),
   },
   {
-    label: "Quote",
+    label: "Trích dẫn",
     text: "❝",
     active: (e) => e.isActive("blockquote"),
     run: (e) => e.chain().focus().toggleBlockquote().run(),
   },
   {
-    label: "Code block",
+    label: "Khối mã",
     text: "</>",
     active: (e) => e.isActive("codeBlock"),
     run: (e) => e.chain().focus().toggleCodeBlock().run(),
   },
   ...ALIGN_TOOLS,
-  { label: "Link", text: "Link", active: (e) => e.isActive("link"), run: setLink },
-  { label: "Undo", text: "↶", run: (e) => e.chain().focus().undo().run() },
-  { label: "Redo", text: "↷", run: (e) => e.chain().focus().redo().run() },
+  { label: "Liên kết", text: "Liên kết", active: (e) => e.isActive("link"), run: setLink },
+  { label: "Hoàn tác", text: "↶", run: (e) => e.chain().focus().undo().run() },
+  { label: "Làm lại", text: "↷", run: (e) => e.chain().focus().redo().run() },
 ];
 
 function setLink(editor: TiptapEditor) {
   const input = window.prompt(
-    "Link address (leave empty to remove)",
+    "Địa chỉ liên kết (để trống để gỡ)",
     editor.getAttributes("link").href ?? "https://",
   );
   if (input === null) return;
@@ -160,7 +166,7 @@ export default function Editor({ onChange, onUploading, resetKey }: Props) {
         heading: { levels: [2, 3] },
         link: { openOnClick: false, defaultProtocol: "https" },
       }),
-      Placeholder.configure({ placeholder: "Write your message" }),
+      Placeholder.configure({ placeholder: "Viết nội dung của bạn" }),
       Image,
       Video,
       TextAlign.configure({
@@ -173,7 +179,7 @@ export default function Editor({ onChange, onUploading, resetKey }: Props) {
         class: "rich",
         role: "textbox",
         "aria-multiline": "true",
-        "aria-label": "Message",
+        "aria-label": "Nội dung",
       },
       handlePaste: (_, event) => {
         const data = event.clipboardData;
@@ -204,7 +210,7 @@ export default function Editor({ onChange, onUploading, resetKey }: Props) {
 
   async function add(files: File[], at?: number) {
     if (!editor || !files.length) return;
-    if (busy.current) return setError("Wait for the upload to finish.");
+    if (busy.current) return setError("Hãy đợi tải lên xong.");
     busy.current = true;
     if (at !== undefined) editor.commands.setTextSelection(at);
     setError("");
@@ -251,7 +257,7 @@ export default function Editor({ onChange, onUploading, resetKey }: Props) {
 
   return (
     <div className="field editor">
-      <div role="toolbar" aria-label="Formatting" className="editor-toolbar">
+      <div role="toolbar" aria-label="Định dạng" className="editor-toolbar">
         {TOOLS.map((t, i) => (
           <button
             key={t.label}
@@ -268,13 +274,13 @@ export default function Editor({ onChange, onUploading, resetKey }: Props) {
         ))}
         <button
           type="button"
-          title="Add images or videos"
-          aria-label="Add images or videos"
+          title="Thêm ảnh hoặc video"
+          aria-label="Thêm ảnh hoặc video"
           disabled={!editor || uploading}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => picker.current?.click()}
         >
-          Media
+          Ảnh/Video
         </button>
         <input
           ref={picker}
@@ -290,7 +296,7 @@ export default function Editor({ onChange, onUploading, resetKey }: Props) {
       </div>
       <EditorContent editor={editor} />
       <p role="status" className="muted px-3 pb-2 text-sm empty:hidden">
-        {uploading ? "Uploading media" : ""}
+        {uploading ? "Đang tải tệp lên" : ""}
       </p>
       <p role="alert" className="chip-danger px-3 pb-2 text-sm empty:hidden">
         {error}

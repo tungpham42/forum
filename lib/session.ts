@@ -4,7 +4,9 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { adminAuth, db } from "./firebase-admin";
 
-export type Role = "member" | "moderator" | "admin";
+import type { Role } from "./roles";
+
+export type { Role };
 
 // Accounts listed in ADMIN_UIDS are always admins and can't be changed from the panel.
 export const isOwner = (uid: string) =>
@@ -20,7 +22,7 @@ export const getUser = cache(async () => {
     const role: Role = isOwner(t.uid) ? "admin" : (data?.role ?? "member");
     return {
       uid: t.uid,
-      name: String(t.name || t.email?.split("@")[0] || "Member"),
+      name: String(t.name || t.email?.split("@")[0] || "Thành viên"),
       role,
       isStaff: role !== "member",
       muted: !!data?.muted,

@@ -16,9 +16,9 @@ export default function ThreadCard({ thread: t, href }: { thread: Thread; href: 
         <p className="muted mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           <span className="tag" style={hue(t.category)}>{t.category}</span>
           <span>{t.authorName}</span>
-          <span><b className="text-(--ink)">{t.replyCount}</b> {t.replyCount === 1 ? "reply" : "replies"}</span>
-          {t.pinned && <span className="font-bold text-(--accent-ink)">Pinned</span>}
-          {t.locked && <span className="font-bold">Locked</span>}
+          <span><b className="text-(--ink)">{t.replyCount}</b> trả lời</span>
+          {t.pinned && <span className="font-bold text-(--accent-ink)">Đã ghim</span>}
+          {t.locked && <span className="font-bold">Đã khóa</span>}
         </p>
       </div>
       {/* imageUrl is from posts made before media moved into the body */}

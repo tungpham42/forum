@@ -18,16 +18,17 @@ export const isMedia = (file: File) => /^(image|video)\//.test(file.type);
 
 /* Checks the file, uploads it and returns what to put in a post. Throws a message for the member. */
 export async function uploadMedia(file: File): Promise<Media> {
-  if (!isMedia(file)) throw new Error("Choose an image or a video.");
+  if (!isMedia(file)) throw new Error("Hãy chọn ảnh hoặc video.");
   const type = file.type.startsWith("video/") ? "video" : "image";
+  const kind = type === "video" ? "video" : "ảnh";
   // 40 MB is also the most Cloudinary will convert on the fly
   const max = type === "video" ? 40 : 5;
-  if (file.size > max * 1_000_000) throw new Error(`Choose ${type === "video" ? "a video" : "an image"} under ${max} MB.`);
+  if (file.size > max * 1_000_000) throw new Error(`Hãy chọn ${kind} dưới ${max} MB.`);
   let url: string;
   try {
     url = await send(file, type);
   } catch {
-    throw new Error(`The ${type} didn’t upload. Try again.`);
+    throw new Error(`Không tải được ${kind} lên. Vui lòng thử lại.`);
   }
   // phones record .mov, which not every browser plays, so ask Cloudinary for H.264 MP4
   if (/\.mov$/i.test(url)) url = url.replace("/upload/", "/upload/vc_h264/").replace(/\.mov$/i, ".mp4");

@@ -22,13 +22,13 @@ export default async function ThreadList({ category: c }: { category?: string })
     <>
       {c ? <h1 className="mb-4 text-4xl font-bold break-words">{c}</h1>
         : theme.hero ? <Hero title={theme.heroTitle} text={theme.heroText} />
-        : <h1 className="sr-only">Threads</h1>}
-      <nav aria-label="Categories" className="mb-5 flex gap-2 overflow-x-auto p-1">
-        {["All", ...categories].map((name) => (
-          <Link key={name} href={name === "All" ? "/" : `/${encodeURIComponent(name)}`} aria-current={(c ?? "All") === name ? "page" : undefined} className="chip">{name}</Link>
+        : <h1 className="sr-only">Chủ đề</h1>}
+      <nav aria-label="Chuyên mục" className="mb-5 flex gap-2 overflow-x-auto p-1">
+        {["Tất cả", ...categories].map((name) => (
+          <Link key={name} href={name === "Tất cả" ? "/" : `/${encodeURIComponent(name)}`} aria-current={(c ?? "Tất cả") === name ? "page" : undefined} className="chip">{name}</Link>
         ))}
       </nav>
-      {!docs.length && <p className="card p-8 text-center">No threads here yet. <Link href="/new" className="link">Start the first one</Link>.</p>}
+      {!docs.length && <p className="card p-8 text-center">Chưa có chủ đề nào. <Link href="/new" className="link">Tạo chủ đề đầu tiên</Link>.</p>}
       <ul className="threads">
         {docs.map((d) => {
           const t = d.data();

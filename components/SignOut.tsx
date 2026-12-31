@@ -7,5 +7,5 @@ export default function SignOut() {
     await fetch("/api/session", { method: "DELETE" });
     await signOut(clientAuth());
     location.assign("/");
-  }}>Sign out</button>;
+  }}>Đăng xuất</button>;
 }

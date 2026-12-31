@@ -8,5 +8,7 @@ export function clientAuth() {
     projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
     appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
   });
-  return getAuth(app);
+  const auth = getAuth(app);
+  auth.languageCode = "vi"; // Google popup and emails
+  return auth;
 }

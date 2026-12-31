@@ -2,12 +2,12 @@
 import type { CSSProperties } from "react";
 
 export const OPTIONS = {
-  mode: { auto: "Follow the visitor’s device", light: "Light", dark: "Dark" },
-  font: { grotesk: "Bold grotesk", clean: "Clean", editorial: "Editorial serif", friendly: "Rounded", technical: "Monospace headings", system: "Device fonts" },
-  background: { glow: "Color glow", dots: "Dot grid", plain: "Plain" },
-  corners: { sharp: "Sharp", soft: "Soft", round: "Round" },
-  cards: { solid: "Solid", glass: "Frosted glass", outline: "Outline" },
-  layout: { cards: "Cards", compact: "Compact rows", grid: "Grid" },
+  mode: { auto: "Theo thiết bị của người xem", light: "Sáng", dark: "Tối" },
+  font: { grotesk: "Grotesk đậm", clean: "Gọn gàng", editorial: "Có chân kiểu tạp chí", friendly: "Bo tròn", technical: "Tiêu đề đơn cách", system: "Phông của thiết bị" },
+  background: { glow: "Quầng màu", dots: "Lưới chấm", plain: "Trơn" },
+  corners: { sharp: "Vuông", soft: "Bo nhẹ", round: "Bo tròn" },
+  cards: { solid: "Đặc", glass: "Kính mờ", outline: "Viền" },
+  layout: { cards: "Thẻ", compact: "Hàng thu gọn", grid: "Lưới" },
 } as const;
 
 type Options = typeof OPTIONS;
@@ -25,17 +25,17 @@ export const DEFAULT_THEME: Theme = {
   accent: "#5b3df5", accent2: "#ff4f9a",
   mode: "auto", font: "grotesk", background: "glow", corners: "round", cards: "solid", layout: "cards",
   hero: true, motion: true,
-  heroTitle: "Pull up a chair.",
-  heroText: "Ask a question, show what you made, or just say hello.",
+  heroTitle: "Kéo ghế ngồi nào.",
+  heroText: "Đặt câu hỏi, khoe thành quả của bạn, hoặc chỉ cần gửi lời chào.",
 };
 
 export const PRESETS: Record<string, Partial<Theme>> = {
-  Aurora: { accent: "#5b3df5", accent2: "#ff4f9a", font: "grotesk", background: "glow", corners: "round", cards: "solid" },
-  Jade: { accent: "#066a50", accent2: "#b7e445", font: "clean", background: "glow", corners: "soft", cards: "solid" },
-  Sunset: { accent: "#ff6a3d", accent2: "#ffc53d", font: "friendly", background: "glow", corners: "round", cards: "glass" },
-  Ocean: { accent: "#0757d8", accent2: "#19d3da", font: "clean", background: "dots", corners: "soft", cards: "glass" },
-  Lunar: { accent: "#b80f2a", accent2: "#f5b81f", font: "editorial", background: "dots", corners: "soft", cards: "solid" },
-  Terminal: { accent: "#3ddc84", accent2: "#22b8cf", font: "technical", background: "plain", corners: "sharp", cards: "outline", mode: "dark" },
+  "Cực quang": { accent: "#5b3df5", accent2: "#ff4f9a", font: "grotesk", background: "glow", corners: "round", cards: "solid" },
+  "Ngọc bích": { accent: "#066a50", accent2: "#b7e445", font: "clean", background: "glow", corners: "soft", cards: "solid" },
+  "Hoàng hôn": { accent: "#ff6a3d", accent2: "#ffc53d", font: "friendly", background: "glow", corners: "round", cards: "glass" },
+  "Đại dương": { accent: "#0757d8", accent2: "#19d3da", font: "clean", background: "dots", corners: "soft", cards: "glass" },
+  "Âm lịch": { accent: "#b80f2a", accent2: "#f5b81f", font: "editorial", background: "dots", corners: "soft", cards: "solid" },
+  "Dòng lệnh": { accent: "#3ddc84", accent2: "#22b8cf", font: "technical", background: "plain", corners: "sharp", cards: "outline", mode: "dark" },
 };
 
 const isHex = (v: unknown): v is string => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);

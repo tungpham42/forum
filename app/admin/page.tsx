@@ -13,11 +13,11 @@ export default async function Dashboard() {
   return (
     <>
       <dl className="grid grid-cols-3 gap-3">
-        {Object.entries({ Threads: threads, Replies: replies, "Open reports": reports }).map(([k, v]) => (
+        {Object.entries({ "Chủ đề": threads, "Trả lời": replies, "Báo cáo chờ xử lý": reports }).map(([k, v]) => (
           <div key={k} className="card border-t-6 !border-t-(--accent) p-3 sm:p-4"><dt className="muted text-sm">{k}</dt><dd className="font-(family-name:--font-display) text-4xl font-bold">{v}</dd></div>
         ))}
       </dl>
-      <h2 className="mb-2 mt-7 text-xl font-bold">Staff activity</h2>
+      <h2 className="mb-2 mt-7 text-xl font-bold">Hoạt động quản trị</h2>
       <ul className="card divide-y divide-(--line) px-4 text-sm">
         {log.docs.map((d) => {
           const l = d.data();

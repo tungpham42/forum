@@ -2,7 +2,8 @@ import type { UserRecord } from "firebase-admin/auth";
 import { manageUser } from "@/app/admin/actions";
 import Confirm from "@/components/Confirm";
 import { adminAuth, db } from "@/lib/firebase-admin";
-import { isOwner, requireStaff } from "@/lib/session";
+import { ROLES } from "@/lib/roles";
+import { isOwner, requireStaff, type Role } from "@/lib/session";
 
 export default async function Users({ searchParams }: { searchParams: Promise<{ q?: string; page?: string }> }) {
   const me = await requireStaff(true);
@@ -16,34 +17,34 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
   return (
     <>
       <form className="mb-4 flex gap-2">
-        <input name="q" defaultValue={q} placeholder="Exact email or user ID" aria-label="Find user" className="field" />
-        <button className="btn">Search</button>
+        <input name="q" defaultValue={q} placeholder="Email chính xác hoặc ID người dùng" aria-label="Tìm người dùng" className="field" />
+        <button className="btn">Tìm kiếm</button>
       </form>
-      {!users.length && <p>No users found.</p>}
+      {!users.length && <p>Không tìm thấy người dùng nào.</p>}
       {users.map((u, i) => {
         const data = docs[i]?.data();
         const locked = u.uid === me.uid || isOwner(u.uid);
-        const role = isOwner(u.uid) ? "admin" : (data?.role ?? "member");
+        const role: Role = isOwner(u.uid) ? "admin" : (data?.role ?? "member");
         return (
           <div key={u.uid} className="card mb-3 p-4">
-            <p className="break-all"><b>{u.displayName ?? "Member"}</b> {u.email}</p>
-            <p className="muted text-sm">{role}{u.disabled && ", banned"}{data?.muted && ", muted"}, joined {new Date(u.metadata.creationTime).toISOString().slice(0, 10)}</p>
+            <p className="break-all"><b>{u.displayName ?? "Thành viên"}</b> {u.email}</p>
+            <p className="muted text-sm">{ROLES[role]}{u.disabled && ", đã bị khóa"}{data?.muted && ", bị cấm đăng bài"}, tham gia ngày {new Date(u.metadata.creationTime).toISOString().slice(0, 10)}</p>
             {!locked && (
               <form action={manageUser} className="mt-2 flex flex-wrap items-center gap-2 text-sm">
                 <input type="hidden" name="uid" value={u.uid} />
-                <select key={role} name="role" defaultValue={role} aria-label="Role" className="field !w-auto !py-1">
-                  <option>member</option><option>moderator</option><option>admin</option>
+                <select key={role} name="role" defaultValue={role} aria-label="Vai trò" className="field !w-auto !py-1">
+                  {Object.entries(ROLES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
-                <button className="chip" name="op" value="role">Set role</button>
-                <button className="chip" name="op" value={data?.muted ? "unmute" : "mute"}>{data?.muted ? "Unmute" : "Mute"}</button>
-                <button className="chip" name="op" value={u.disabled ? "unban" : "ban"}>{u.disabled ? "Unban" : "Ban"}</button>
-                <Confirm value="delete">Delete account</Confirm>
+                <button className="chip" name="op" value="role">Đặt vai trò</button>
+                <button className="chip" name="op" value={data?.muted ? "unmute" : "mute"}>{data?.muted ? "Bỏ cấm đăng" : "Cấm đăng bài"}</button>
+                <button className="chip" name="op" value={u.disabled ? "unban" : "ban"}>{u.disabled ? "Mở khóa" : "Khóa tài khoản"}</button>
+                <Confirm value="delete">Xóa tài khoản</Confirm>
               </form>
             )}
           </div>
         );
       })}
-      {next && <a href={`/admin/users?page=${encodeURIComponent(next)}`} className="chip mt-2">Next page</a>}
+      {next && <a href={`/admin/users?page=${encodeURIComponent(next)}`} className="chip mt-2">Trang sau</a>}
     </>
   );
 }

@@ -10,12 +10,13 @@ import "./globals.css";
 export async function generateMetadata(): Promise<Metadata> {
   const { title, description, favicon, ogImage } = await getSettings();
   return {
-    title: `${title} forum`,
+    title: `Diễn đàn ${title}`,
     description: description || undefined,
     icons: favicon ? { icon: favicon, apple: favicon } : undefined,
     openGraph: {
       type: "website",
-      siteName: `${title} forum`,
+      siteName: `Diễn đàn ${title}`,
+      locale: "vi_VN",
       images: ogImage ? [{ url: ogImage, width: 1200, height: 630 }] : undefined,
     },
     twitter: { card: ogImage ? "summary_large_image" : "summary" },
@@ -30,7 +31,7 @@ export default async function Layout({
   const [user, { title, notice, theme }] = await Promise.all([getUser(), getSettings()]);
   const fonts = fontHref(theme.font);
   return (
-    <html lang="en" {...themeProps(theme)} suppressHydrationWarning>
+    <html lang="vi" {...themeProps(theme)} suppressHydrationWarning>
       <body className="backdrop" suppressHydrationWarning>
         {fonts && <link rel="stylesheet" href={fonts} precedence="default" />}
         <header className="sticky top-0 z-10 border-b border-(--line) bg-(--page)/80 backdrop-blur-lg">
@@ -40,14 +41,14 @@ export default async function Layout({
               <span className="truncate">{title}</span>
             </Link>
             <div className="ml-auto flex items-center gap-2">
-              {user?.isStaff && <Link href="/admin" className="chip">Admin</Link>}
+              {user?.isStaff && <Link href="/admin" className="chip">Quản trị</Link>}
               {user ? (
                 <>
                   <SignOut />
-                  <Link href="/new" className="btn">New thread</Link>
+                  <Link href="/new" className="btn">Chủ đề mới</Link>
                 </>
               ) : (
-                <Link href="/login" className="btn">Sign in</Link>
+                <Link href="/login" className="btn">Đăng nhập</Link>
               )}
             </div>
           </nav>

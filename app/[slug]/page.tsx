@@ -25,11 +25,11 @@ function Post({ p, onDelete, onReport }: { p: DocumentData; onDelete?: () => Pro
         ? <div className="rich mt-3" dangerouslySetInnerHTML={{ __html: p.bodyHtml }} />
         : <p className="mt-3 whitespace-pre-wrap break-words leading-relaxed">{p.body}</p>}
       {/* posts made before media moved into the body */}
-      {p.imageUrl && <img src={p.imageUrl} alt={`Image from ${p.authorName}`} className="mt-3 max-h-96 max-w-full rounded-[min(var(--radius),14px)]" />}
+      {p.imageUrl && <img src={p.imageUrl} alt={`Ảnh của ${p.authorName}`} className="mt-3 max-h-96 max-w-full rounded-[min(var(--radius),14px)]" />}
       {(onDelete || onReport) && (
         <footer className="mt-3 flex justify-end gap-2">
-          {onReport && <form action={onReport}><button className="chip muted">Report</button></form>}
-          {onDelete && <form action={onDelete}><button className="chip chip-danger">Delete</button></form>}
+          {onReport && <form action={onReport}><button className="chip muted">Báo cáo</button></form>}
+          {onDelete && <form action={onDelete}><button className="chip chip-danger">Xóa</button></form>}
         </footer>
       )}
     </article>
@@ -61,8 +61,8 @@ export async function generateMetadata({ params }: Props) {
   const { category, t } = await resolve((await params).slug);
   const { title } = await getSettings();
   return t
-    ? { title: `${t.title} | ${title} forum`, description: String(t.body).slice(0, 160) }
-    : { title: `${category} | ${title} forum` };
+    ? { title: `${t.title} | Diễn đàn ${title}`, description: String(t.body).slice(0, 160) }
+    : { title: `${category} | Diễn đàn ${title}` };
 }
 
 export default async function Page({ params }: Props) {
@@ -73,14 +73,14 @@ export default async function Page({ params }: Props) {
     <>
       <p className="mb-3 flex flex-wrap gap-2 text-sm">
         <Link href={`/${encodeURIComponent(t.category)}`} className="tag" style={hue(t.category)}>{t.category}</Link>
-        {t.locked && <span className="font-bold">Locked</span>}
+        {t.locked && <span className="font-bold">Đã khóa</span>}
       </p>
       <h1 className="mb-5 text-3xl font-bold break-words sm:text-5xl">{t.title}</h1>
       <Post p={t} onReport={user && user.uid !== t.authorId ? reportPost.bind(null, id, null) : undefined} onDelete={user?.isStaff || user?.uid === t.authorId ? deletePost.bind(null, id, null) : undefined} />
-      {!!replies.docs.length && <h2 className="mb-3 mt-7 text-xl font-bold">{t.replyCount} {t.replyCount === 1 ? "reply" : "replies"}</h2>}
+      {!!replies.docs.length && <h2 className="mb-3 mt-7 text-xl font-bold">{t.replyCount} trả lời</h2>}
       {replies.docs.map((d) => <Post key={d.id} p={d.data()} onReport={user && user.uid !== d.data().authorId ? reportPost.bind(null, id, d.id) : undefined} onDelete={user?.isStaff || user?.uid === d.data().authorId ? deletePost.bind(null, id, d.id) : undefined} />)}
       <div className="mt-6">
-        {t.locked ? <p className="card p-4">This thread is locked.</p> : user ? <PostForm action={createReply.bind(null, id)} /> : <Link href="/login" className="btn">Sign in to reply</Link>}
+        {t.locked ? <p className="card p-4">Chủ đề này đã bị khóa.</p> : user ? <PostForm action={createReply.bind(null, id)} /> : <Link href="/login" className="btn">Đăng nhập để trả lời</Link>}
       </div>
     </>
   );

@@ -29,7 +29,7 @@ export function cleanRichText(input: string, bannedWords: string[]) {
     transformTags: {
       a: sanitizeHtml.simpleTransform("a", { target: "_blank", rel: "nofollow ugc noopener noreferrer" }),
       // attributes are set here so members can't write their own (textFilter doesn't see them)
-      img: (tagName, { src, style = "" }) => ({ tagName, attribs: { src, alt: "Image in post", style } }),
+      img: (tagName, { src, style = "" }) => ({ tagName, attribs: { src, alt: "Ảnh trong bài viết", style } }),
       video: (tagName, { src, style = "" }) => ({ tagName, attribs: { src, controls: "", preload: "metadata", playsinline: "", style } }),
     },
     exclusiveFilter: ({ tag, attribs }) => (tag === "img" || tag === "video") && !isUpload(tag, attribs.src),

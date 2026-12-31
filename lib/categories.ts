@@ -1,1 +1,1 @@
-export const CATEGORIES = ["General", "Help", "Showcase", "Off-topic"] as const;
+export const CATEGORIES = ["Chung", "Hỏi đáp", "Trưng bày", "Ngoài lề"] as const;

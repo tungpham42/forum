@@ -3,7 +3,7 @@ import type { DocumentReference, Transaction } from "firebase-admin/firestore";
 import { db } from "./firebase-admin";
 
 // Threads and categories live at the root, so neither may take an app route.
-export const RESERVED = ["All", "admin", "api", "login", "new", "t", ".", ".."];
+export const RESERVED = ["Tất cả", "All", "admin", "api", "login", "new", "t", ".", ".."];
 
 export const slugRef = (slug: string) => db().collection("slugs").doc(slug);
 
@@ -18,7 +18,7 @@ export function slugify(title: string) {
     .replace(/đ/g, "d")
     .replace(/['’]/g, "")
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-");
-  return [...slug].slice(0, 80).join("").replace(/^-+|-+$/g, "") || "thread";
+  return [...slug].slice(0, 80).join("").replace(/^-+|-+$/g, "") || "chu-de";
 }
 
 // Gives a thread a unique slug, unless it already has one. `write` saves it on the thread.

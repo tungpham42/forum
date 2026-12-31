@@ -5,7 +5,7 @@ export default function Hero({ title, text }: { title: string; text: string }) {
     <div className="hero">
       <h1>{title}</h1>
       {text && <p>{text}</p>}
-      <Link href="/new">Start a thread</Link>
+      <Link href="/new">Tạo chủ đề</Link>
     </div>
   );
 }

@@ -145,7 +145,7 @@ body.backdrop { min-height: 100dvh; background-attachment: fixed; }
   }
   .hero::before { width: 46%; aspect-ratio: 1; right: -16%; top: -35%; background: var(--accent2); }
   .hero::after { width: 34%; aspect-ratio: 1; right: 14%; bottom: -45%; background: color-mix(in oklab, var(--accent2), white 35%); animation-delay: -7s; }
-  .hero :is(h1, h2) { font-size: clamp(2.4rem, 8vw, 4.5rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.02; max-width: 12ch; text-wrap: balance; overflow-wrap: anywhere; }
+  .hero :is(h1, h2) { font-size: clamp(2.4rem, 8vw, 4.5rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; max-width: 12ch; text-wrap: balance; overflow-wrap: anywhere; }
   .hero p { margin-top: 0.9rem; max-width: 34ch; font-size: 1.1rem; font-weight: 600; }
   .hero a { display: inline-flex; margin-top: 1.5rem; padding: 0.7rem 1.4rem; font-weight: 700; border-radius: var(--radius-pill); background: var(--on-accent); color: var(--hero-button-ink); }
 

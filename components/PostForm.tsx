@@ -23,8 +23,8 @@ export default function PostForm({ action, categories }: { action: Action; categ
       startTransition(() => dispatch(data));
     }}>
       {isThread && <>
-        <input name="title" required maxLength={120} placeholder="Title" aria-label="Title" className="field" />
-        <select name="category" aria-label="Category" className="field">
+        <input name="title" required maxLength={120} placeholder="Tiêu đề" aria-label="Tiêu đề" className="field" />
+        <select name="category" aria-label="Chuyên mục" className="field">
           {categories.map((c) => <option key={c}>{c}</option>)}
         </select>
       </>}
@@ -32,7 +32,7 @@ export default function PostForm({ action, categories }: { action: Action; categ
       <input type="hidden" name="body" value={body} />
       <p role="alert" className="chip-danger text-sm empty:hidden">{state.error}</p>
       <button disabled={pending || uploading || !body} className="btn">
-        {uploading ? "Uploading media" : pending ? "Publishing" : isThread ? "Publish thread" : "Publish reply"}
+        {uploading ? "Đang tải tệp lên" : pending ? "Đang đăng" : isThread ? "Đăng chủ đề" : "Gửi trả lời"}
       </button>
     </form>
   );

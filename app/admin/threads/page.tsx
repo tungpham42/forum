@@ -19,21 +19,21 @@ export default async function Threads({ searchParams }: { searchParams: Promise<
         return (
           <div key={d.id} className="card mb-3 p-4">
             <Link href={threadPath(d.id, t.slug)} className="font-semibold break-words hover:underline">{t.title}</Link>
-            <p className="muted text-sm">{t.authorName}, {t.replyCount} replies{t.pinned && ", pinned"}{t.locked && ", locked"}</p>
+            <p className="muted text-sm">{t.authorName}, {t.replyCount} trả lời{t.pinned && ", đã ghim"}{t.locked && ", đã khóa"}</p>
             <form action={manageThread} className="mt-2 flex flex-wrap items-center gap-2 text-sm">
               <input type="hidden" name="id" value={d.id} />
-              <button className="chip" name="op" value={t.pinned ? "unpin" : "pin"}>{t.pinned ? "Unpin" : "Pin"}</button>
-              <button className="chip" name="op" value={t.locked ? "unlock" : "lock"}>{t.locked ? "Unlock" : "Lock"}</button>
-              <select key={t.category} name="category" defaultValue={t.category} aria-label="Category" className="field !w-auto !py-1">
+              <button className="chip" name="op" value={t.pinned ? "unpin" : "pin"}>{t.pinned ? "Bỏ ghim" : "Ghim"}</button>
+              <button className="chip" name="op" value={t.locked ? "unlock" : "lock"}>{t.locked ? "Mở khóa" : "Khóa"}</button>
+              <select key={t.category} name="category" defaultValue={t.category} aria-label="Chuyên mục" className="field !w-auto !py-1">
                 {categories.map((c) => <option key={c}>{c}</option>)}
               </select>
-              <button className="chip" name="op" value="move">Move</button>
-              <Confirm value="delete">Delete</Confirm>
+              <button className="chip" name="op" value="move">Di chuyển</button>
+              <Confirm value="delete">Xóa</Confirm>
             </form>
           </div>
         );
       })}
-      {docs.length === 30 && <Link href={`/admin/threads?before=${docs[29].data().lastActivityAt.toMillis()}`} className="chip mt-2">Older threads</Link>}
+      {docs.length === 30 && <Link href={`/admin/threads?before=${docs[29].data().lastActivityAt.toMillis()}`} className="chip mt-2">Chủ đề cũ hơn</Link>}
     </>
   );
 }

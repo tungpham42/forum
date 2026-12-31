@@ -4,11 +4,17 @@ import { revalidatePath } from "next/cache";
 import { adminAuth, db } from "@/lib/firebase-admin";
 import { isOwner, requireStaff } from "@/lib/session";
 import { getSettings, settingsRef } from "@/lib/settings";
+import { ROLES, type Role } from "@/lib/roles";
 import { RESERVED, slugRef } from "@/lib/slug";
 import { normalizeTheme } from "@/lib/theme";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const validId = (id: string) => !!id && !id.includes("/");
+// how each `op` reads in the staff activity log
+const OPS: Record<string, string> = {
+  role: "đổi vai trò", mute: "cấm đăng bài", unmute: "bỏ cấm đăng bài", ban: "khóa", unban: "mở khóa", delete: "xóa",
+  add: "thêm", up: "chuyển lên", rename: "đổi tên", pin: "ghim", unpin: "bỏ ghim", lock: "khóa", unlock: "mở khóa", move: "di chuyển",
+};
 
 async function done(by: { uid: string; name: string }, action: string) {
   await db().collection("adminLog").add({ uid: by.uid, name: by.name, action, at: FieldValue.serverTimestamp() });
@@ -33,7 +39,7 @@ export async function manageUser(form: FormData) {
     await adminAuth().deleteUser(uid);
     await ref.delete();
   } else return;
-  await done(me, `${op} user ${uid}${op === "role" ? ` → ${text(form, "role")}` : ""}`);
+  await done(me, `đã ${OPS[op]} người dùng ${uid}${op === "role" ? ` → ${ROLES[text(form, "role") as Role]}` : ""}`);
 }
 
 export async function manageCategory(form: FormData) {
@@ -55,7 +61,7 @@ export async function manageCategory(form: FormData) {
   } else if (op === "delete" && i >= 0 && list.length > 1 && (await inCategory.limit(1).get()).empty) list.splice(i, 1);
   else return;
   await settingsRef().set({ categories: list }, { merge: true });
-  await done(me, `${op} category ${name || next}${op === "rename" ? ` → ${next}` : ""}`);
+  await done(me, `đã ${OPS[op]} chuyên mục ${name || next}${op === "rename" ? ` → ${next}` : ""}`);
 }
 
 export async function manageThread(form: FormData) {
@@ -71,7 +77,7 @@ export async function manageThread(form: FormData) {
     await ref.update({ category });
   } else if (op === "delete") await db().recursiveDelete(ref);
   else return;
-  await done(me, `${op} thread ${id}`);
+  await done(me, `đã ${OPS[op]} chủ đề ${id}`);
 }
 
 export async function resolveReport(form: FormData) {
@@ -94,7 +100,7 @@ export async function resolveReport(form: FormData) {
     }
   }
   await ref.delete();
-  await done(me, `${op === "remove" ? "removed reported post" : "dismissed report"} in thread ${report.threadId}`);
+  await done(me, `${op === "remove" ? "đã gỡ bài viết bị báo cáo" : "đã bỏ qua báo cáo"} trong chủ đề ${report.threadId}`);
 }
 
 export async function saveSettings(form: FormData) {
@@ -111,7 +117,7 @@ export async function saveSettings(form: FormData) {
     closed: form.has("closed"),
     bannedWords: text(form, "bannedWords").split("\n").map((w) => w.trim()).filter(Boolean).slice(0, 200),
   }, { merge: true });
-  await done(me, "updated settings");
+  await done(me, "đã cập nhật cài đặt");
 }
 
 export async function saveTheme(form: FormData) {
@@ -120,5 +126,5 @@ export async function saveTheme(form: FormData) {
   form.forEach((value, key) => { fields[key] = value; });
   const theme = normalizeTheme({ ...fields, hero: form.has("hero"), motion: form.has("motion") });
   await settingsRef().set({ theme }, { merge: true });
-  await done(me, "updated appearance");
+  await done(me, "đã cập nhật giao diện");
 }

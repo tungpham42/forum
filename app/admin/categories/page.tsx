@@ -8,19 +8,19 @@ export default async function Categories() {
   const { categories } = await getSettings();
   return (
     <>
-      <p className="muted mb-3 text-sm">Only empty categories can be deleted. Move their threads first. A name is also its URL, so it can’t contain “/” or be All, admin, api, login, new or t, or match a thread’s slug.</p>
+      <p className="muted mb-3 text-sm">Chỉ xóa được chuyên mục trống. Hãy chuyển các chủ đề đi trước. Tên chuyên mục cũng là đường dẫn URL, nên không được chứa “/”, không được là Tất cả, All, admin, api, login, new hay t, và không được trùng đường dẫn của một chủ đề.</p>
       {categories.map((c) => (
         <form key={c} action={manageCategory} className="card mb-2 flex flex-wrap items-center gap-2 p-3">
           <input type="hidden" name="name" value={c} />
-          <input name="next" defaultValue={c} maxLength={30} aria-label={`Name of ${c}`} className="field !w-48" />
-          <button className="chip" name="op" value="rename">Rename</button>
-          <button className="chip" name="op" value="up">Move up</button>
-          <Confirm value="delete">Delete</Confirm>
+          <input name="next" defaultValue={c} maxLength={30} aria-label={`Tên của ${c}`} className="field !w-48" />
+          <button className="chip" name="op" value="rename">Đổi tên</button>
+          <button className="chip" name="op" value="up">Chuyển lên</button>
+          <Confirm value="delete">Xóa</Confirm>
         </form>
       ))}
       <form action={manageCategory} className="mt-4 flex gap-2">
-        <input name="next" required maxLength={30} placeholder="New category" aria-label="New category" className="field" />
-        <button name="op" value="add" className="btn">Add</button>
+        <input name="next" required maxLength={30} placeholder="Chuyên mục mới" aria-label="Chuyên mục mới" className="field" />
+        <button name="op" value="add" className="btn">Thêm</button>
       </form>
     </>
   );

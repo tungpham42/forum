@@ -10,7 +10,7 @@ export const Image = Node.create({
   draggable: true,
   addAttributes: () => ({ src: { default: null } }),
   parseHTML: () => source("img"),
-  renderHTML: ({ HTMLAttributes }) => ["img", mergeAttributes(HTMLAttributes, { alt: "Image in post" })],
+  renderHTML: ({ HTMLAttributes }) => ["img", mergeAttributes(HTMLAttributes, { alt: "Ảnh trong bài viết" })],
 });
 
 export const Video = Node.create({

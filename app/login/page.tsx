@@ -11,6 +11,29 @@ import {
 import { FcGoogle } from "react-icons/fc";
 import { clientAuth } from "@/lib/firebase-client";
 
+// Firebase's own messages are in English, so they are replaced by error code
+const AUTH_ERRORS: Record<string, string> = {
+  "auth/invalid-credential": "Email hoặc mật khẩu không đúng.",
+  "auth/invalid-email": "Địa chỉ email không hợp lệ.",
+  "auth/email-already-in-use": "Email này đã được đăng ký.",
+  "auth/weak-password": "Mật khẩu quá yếu. Hãy chọn mật khẩu dài hơn.",
+  "auth/password-does-not-meet-requirements": "Mật khẩu chưa đáp ứng yêu cầu bảo mật.",
+  "auth/user-disabled": "Tài khoản này đã bị khóa.",
+  "auth/too-many-requests": "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau.",
+  "auth/network-request-failed": "Lỗi kết nối mạng. Vui lòng thử lại.",
+  "auth/popup-blocked": "Trình duyệt đã chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên rồi thử lại.",
+  "auth/popup-closed-by-user": "Bạn đã đóng cửa sổ đăng nhập.",
+  "auth/cancelled-popup-request": "Yêu cầu đăng nhập đã bị hủy.",
+  "auth/account-exists-with-different-credential": "Email này đã được dùng với một cách đăng nhập khác.",
+};
+
+function message(e: unknown) {
+  const failed = "Đăng nhập không thành công.";
+  if (!(e instanceof Error)) return failed;
+  const { code } = e as { code?: string };
+  return code ? (AUTH_ERRORS[code] ?? failed) : e.message;
+}
+
 export default function Login() {
   const [isNew, setNew] = useState(false);
   const [error, setError] = useState("");
@@ -25,10 +48,10 @@ export default function Login() {
         method: "POST",
         body: JSON.stringify({ idToken: await user.getIdToken(true) }),
       });
-      if (!res.ok) throw new Error("Couldn’t start your session. Try again.");
+      if (!res.ok) throw new Error("Không thể bắt đầu phiên đăng nhập. Vui lòng thử lại.");
       location.assign("/");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Sign-in failed.");
+      setError(message(e));
       setBusy(false);
     }
   }
@@ -41,7 +64,7 @@ export default function Login() {
       />
       <div className="space-y-4 p-6">
         <h1 className="text-3xl font-bold">
-          {isNew ? "Create account" : "Sign in"}
+          {isNew ? "Tạo tài khoản" : "Đăng nhập"}
         </h1>
         <form
           className="space-y-3"
@@ -76,7 +99,7 @@ export default function Login() {
               name="name"
               required
               maxLength={40}
-              placeholder="Display name"
+              placeholder="Tên hiển thị"
               className="field"
             />
           )}
@@ -92,11 +115,11 @@ export default function Login() {
             type="password"
             required
             minLength={6}
-            placeholder="Password"
+            placeholder="Mật khẩu"
             className="field"
           />
           <button disabled={busy} className="btn w-full">
-            {isNew ? "Create account" : "Sign in"}
+            {isNew ? "Tạo tài khoản" : "Đăng nhập"}
           </button>
         </form>
         <button
@@ -112,13 +135,13 @@ export default function Login() {
           }
         >
           <FcGoogle aria-hidden className="size-5 shrink-0" />
-          Continue with Google
+          Tiếp tục với Google
         </button>
         <button
           className="link block w-full text-center"
           onClick={() => setNew(!isNew)}
         >
-          {isNew ? "I already have an account" : "Create an account"}
+          {isNew ? "Tôi đã có tài khoản" : "Tạo tài khoản mới"}
         </button>
         <p role="alert" className="chip-danger text-sm empty:hidden">
           {error}
