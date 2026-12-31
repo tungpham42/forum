@@ -152,6 +152,62 @@ body.backdrop { min-height: 100dvh; background-attachment: fixed; }
     background: linear-gradient(135deg, oklch(0.56 0.19 var(--hue)), oklch(0.48 0.17 calc(var(--hue) + 45)));
   }
 
+  /* Categories. Each family takes one --hue, inherited by its subcategories. */
+  .cat-directory { columns: 2 18rem; column-gap: 1rem; margin-bottom: 2rem; }
+  .cat-card { position: relative; overflow: hidden; break-inside: avoid; margin-bottom: 1rem; transition: border-color 0.18s; }
+  .cat-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: linear-gradient(90deg, oklch(0.62 0.19 var(--hue)), oklch(0.7 0.16 calc(var(--hue) + 55))); }
+  .cat-card:hover { border-color: oklch(0.62 0.17 var(--hue)); }
+  .cat-head { display: flex; align-items: center; gap: 0.85rem; padding: 1.25rem 1rem 1rem; }
+  .cat-name { display: block; font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .cat-head:hover .cat-name { text-decoration: underline; text-underline-offset: 4px; }
+  .cat-mark {
+    display: grid; place-items: center; flex: none; width: 3.25rem; height: 3.25rem;
+    font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; color: white;
+    border-radius: min(var(--radius), 16px);
+    background: linear-gradient(135deg, oklch(0.58 0.2 var(--hue)), oklch(0.46 0.17 calc(var(--hue) + 55)));
+    box-shadow: 0 10px 20px -10px oklch(0.55 0.2 var(--hue));
+  }
+  /* The trunk drops from the middle of the mark; each row draws its own elbow. */
+  .cat-tree { margin: -0.5rem 0 0; padding: 0 0.75rem 0.75rem 2.6rem; }
+  .cat-tree li { position: relative; padding: 0.2rem 0 0.2rem 1.25rem; }
+  .cat-tree li::before, .cat-tree li::after { content: ""; position: absolute; left: 0; border-color: oklch(0.65 0.12 var(--hue) / 0.6); }
+  .cat-tree li::before { top: 0; width: 0.9rem; height: 50%; border-left-width: 2px; border-bottom-width: 2px; border-bottom-left-radius: 8px; }
+  .cat-tree li:not(:last-child)::after { top: 0; bottom: 0; border-left-width: 2px; }
+  .cat-tree a { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.75rem; padding: 0.4rem 0.75rem; font-weight: 600; border-radius: min(var(--radius), 14px); }
+  .cat-tree a:hover { background: oklch(0.65 0.15 var(--hue) / 0.16); }
+  .cat-count { min-width: 1.75rem; padding: 0 0.45rem; text-align: center; font-size: 0.75rem; font-weight: 700; border-radius: 999px; background: oklch(0.65 0.15 var(--hue) / 0.2); }
+
+  .cat-rail { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.25rem; margin-bottom: 1rem; }
+  .cat-rail .chip { min-height: 2.5rem; }
+  .cat-dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: oklch(0.65 0.19 var(--hue)); }
+
+  .cat-banner {
+    margin-bottom: 1.5rem; padding: clamp(1rem, 4vw, 2rem);
+    border: 1.5px solid oklch(0.65 0.14 var(--hue) / 0.45); border-radius: calc(var(--radius) * 1.2);
+    background: linear-gradient(120deg, light-dark(oklch(0.92 0.07 var(--hue)), oklch(0.32 0.09 var(--hue))), light-dark(oklch(0.97 0.025 calc(var(--hue) + 55)), oklch(0.23 0.045 calc(var(--hue) + 55))));
+  }
+  .cat-banner h1 { font-size: clamp(1.9rem, 6vw, 3rem); font-weight: 800; overflow-wrap: anywhere; }
+  /* A scrolling row (a vertical tree on phones), joined by a line so the branches read as children of the title. */
+  .cat-branches { margin-top: 0.75rem; overflow-x: auto; }
+  .cat-branches ul { display: flex; width: max-content; padding: 0 0 0.25rem; }
+  .cat-branches li { position: relative; padding: 1rem 0.5rem 0.2rem 0; }
+  .cat-branches li::before, .cat-branches li::after { content: ""; position: absolute; top: 0; border-color: oklch(0.6 0.14 var(--hue) / 0.6); }
+  .cat-branches li::before { left: 0; right: 0; border-top-width: 2px; }
+  .cat-branches li:last-child::before { right: auto; width: 1.5rem; }
+  .cat-branches li::after { left: 1.5rem; height: 1rem; border-left-width: 2px; }
+  .cat-branches a { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.4rem 1rem; font-weight: 700; white-space: nowrap; background: var(--surface); border-radius: var(--radius-pill); }
+  .cat-branches a:hover { background: light-dark(oklch(0.95 0.04 var(--hue)), oklch(0.36 0.08 var(--hue))); }
+  .cat-branches a[aria-current] { color: white; background: oklch(0.5 0.18 var(--hue)); }
+  .cat-branches a:focus-visible { outline-offset: -3px; }
+  @media (max-width: 39.99rem) {
+    .cat-branches ul { display: block; width: auto; padding-left: 1.5rem; }
+    .cat-branches li { padding: 0.25rem 0 0.25rem 1.25rem; }
+    .cat-branches li::before, .cat-branches li:last-child::before { left: 0; right: auto; width: 0.9rem; height: 50%; border-width: 0 0 2px 2px; border-bottom-left-radius: 8px; }
+    .cat-branches li::after { left: 0; top: 0; bottom: 0; height: auto; }
+    .cat-branches li:last-child::after { display: none; }
+    .cat-branches a { justify-content: space-between; white-space: normal; }
+  }
+
   /* Home banner: the one loud thing on the page. */
   .hero {
     position: relative; overflow: hidden; isolation: isolate;
