@@ -1,15 +1,17 @@
 import Link from "next/link";
-import { CategoryDirectory, CategoryHeader } from "@/components/CategoryNav";
+import CategoryDirectory from "@/components/CategoryDirectory";
+import { CategoryHeader } from "@/components/CategoryNav";
 import Hero from "@/components/Hero";
 import ThreadCard from "@/components/ThreadCard";
 import { childrenOf, parentOf } from "@/lib/categories";
 import type { Query } from "firebase-admin/firestore";
 import { db } from "@/lib/firebase-admin";
 import { getSettings } from "@/lib/settings";
-import { threadPath } from "@/lib/slug";
+import { getUser } from "@/lib/session";
+import { categoryPath, threadPath } from "@/lib/slug";
 
 export default async function ThreadList({ category: c }: { category?: string }) {
-  const { categories, theme } = await getSettings();
+  const [{ categories, theme }, user] = await Promise.all([getSettings(), getUser()]);
   // a parent category also lists the threads of its subcategories
   const shown = c ? [c, ...childrenOf(categories, c)] : [];
   let query: Query = db().collection("threads");
@@ -33,8 +35,8 @@ export default async function ThreadList({ category: c }: { category?: string })
       {c ? <CategoryHeader categories={categories} counts={counts} current={c} /> : (
         <>
           {theme.hero ? <Hero title={theme.heroTitle} text={theme.heroText} /> : <h1 className="sr-only">Chủ đề</h1>}
-          <h2 className="mb-3 text-2xl font-bold">Chuyên mục</h2>
-          <CategoryDirectory categories={categories} counts={counts} />
+          <CategoryDirectory categories={categories} counts={counts} canSort={user?.role === "admin"}
+            paths={Object.fromEntries(categories.map((name) => [name, categoryPath(name)]))} />
           <h2 className="mb-3 text-2xl font-bold">Mới hoạt động</h2>
         </>
       )}

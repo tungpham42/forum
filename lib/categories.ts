@@ -13,3 +13,11 @@ export const leafOf = (name: string) => name.slice(name.indexOf("/") + 1);
 export const topLevel = (categories: string[]) => categories.filter((c) => !c.includes("/"));
 export const childrenOf = (categories: string[], parent: string) => categories.filter((c) => parentOf(c) === parent);
 export const categoryLabel = (name: string) => name.replace("/", " › ");
+
+// Puts one level (the top level when `parent` is null) in the order of `names`. Parents keep their subcategories.
+// Returns null unless `names` holds exactly that level's categories, e.g. when another admin has just changed them.
+export function reorder(categories: string[], parent: string | null, names: string[]) {
+  const level = parent ? childrenOf(categories, parent) : topLevel(categories);
+  if (names.length !== level.length || new Set(names).size !== level.length || !level.every((c) => names.includes(c))) return null;
+  return (parent ? topLevel(categories) : names).flatMap((top) => [top, ...(top === parent ? names : childrenOf(categories, top))]);
+}

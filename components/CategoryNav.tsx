@@ -8,42 +8,6 @@ export type Counts = Record<string, number>;
 
 const total = (counts: Counts, names: string[]) => names.reduce((sum, n) => sum + (counts[n] ?? 0), 0);
 
-// Home page: every category as a card, with its subcategories drawn as a tree under it.
-export function CategoryDirectory({ categories, counts }: { categories: string[]; counts: Counts }) {
-  return (
-    <nav aria-label="Chuyên mục" className="cat-directory">
-      {topLevel(categories).map((parent) => {
-        const children = childrenOf(categories, parent);
-        return (
-          <section key={parent} className="cat-card card" style={hue(parent)}>
-            <Link href={categoryPath(parent)} className="cat-head">
-              <span aria-hidden className="cat-mark">{initial(parent)}</span>
-              <span className="min-w-0 flex-1">
-                <span className="cat-name">{parent}</span>
-                <span className="muted block text-sm">
-                  {total(counts, [parent, ...children])} chủ đề{children.length > 0 && `, ${children.length} mục con`}
-                </span>
-              </span>
-            </Link>
-            {children.length > 0 && (
-              <ul className="cat-tree">
-                {children.map((child) => (
-                  <li key={child}>
-                    <Link href={categoryPath(child)}>
-                      <span className="min-w-0 break-words">{leafOf(child)}</span>
-                      <span className="cat-count" title="Số chủ đề">{counts[child] ?? 0}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        );
-      })}
-    </nav>
-  );
-}
-
 // Category pages: switch top-level category, see where you are, then pick a branch.
 export function CategoryHeader({ categories, counts, current }: { categories: string[]; counts: Counts; current: string }) {
   const parent = parentOf(current);

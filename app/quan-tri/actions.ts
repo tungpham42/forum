@@ -1,7 +1,7 @@
 "use server";
 import { FieldValue } from "firebase-admin/firestore";
 import { revalidatePath } from "next/cache";
-import { childrenOf, leafOf, MAX_SUBCATEGORIES, parentOf, topLevel } from "@/lib/categories";
+import { CATEGORIES, childrenOf, leafOf, MAX_SUBCATEGORIES, parentOf, reorder, topLevel } from "@/lib/categories";
 import { adminAuth, db } from "@/lib/firebase-admin";
 import { isOwner, requireStaff } from "@/lib/session";
 import { getSettings, settingsRef } from "@/lib/settings";
@@ -14,7 +14,7 @@ const validId = (id: string) => !!id && !id.includes("/");
 // how each `op` reads in the staff activity log
 const OPS: Record<string, string> = {
   role: "đổi vai trò", mute: "cấm đăng bài", unmute: "bỏ cấm đăng bài", ban: "khóa", unban: "mở khóa", delete: "xóa",
-  add: "thêm", up: "chuyển lên", rename: "đổi tên", pin: "ghim", unpin: "bỏ ghim", lock: "khóa", unlock: "mở khóa", move: "di chuyển",
+  add: "thêm", rename: "đổi tên", pin: "ghim", unpin: "bỏ ghim", lock: "khóa", unlock: "mở khóa", move: "di chuyển",
 };
 
 async function done(by: { uid: string; name: string }, action: string) {
@@ -62,12 +62,7 @@ export async function manageCategory(form: FormData) {
   const newUrl = !parent && (op === "add" || (op === "rename" && categorySlug(next) !== categorySlug(name)));
   if (newUrl && free() && (await slugRef(categorySlug(next)).get()).exists) return;
   if (op === "add" && free()) list.push(full);
-  else if (op === "up" && i >= 0) {
-    // swap with the previous category on the same level
-    const j = list.findLastIndex((c, k) => k < i && parentOf(c) === parent);
-    if (j < 0) return;
-    [list[j], list[i]] = [list[i], list[j]];
-  } else if (op === "rename" && i >= 0 && free()) {
+  else if (op === "rename" && i >= 0 && free()) {
     // renaming a parent also renames the path of each of its subcategories
     const renames = new Map([name, ...childrenOf(list, name)].map((c) => [c, c === name ? full : `${full}/${leafOf(c)}`]));
     const writer = db().bulkWriter();
@@ -79,6 +74,24 @@ export async function manageCategory(form: FormData) {
   else return;
   await settingsRef().set({ categories: list }, { merge: true });
   await done(me, `đã ${OPS[op]} chuyên mục ${name || full}${op === "rename" ? ` → ${full}` : ""}`);
+}
+
+// Saves a drag-and-drop order. Returns a message to show when nothing was saved.
+export async function reorderCategories(parent: string | null, names: string[]) {
+  const me = await requireStaff(true);
+  // a transaction, so a category added or removed meanwhile is never overwritten
+  const saved = await db().runTransaction(async (tx) => {
+    const list: string[] = (await tx.get(settingsRef())).data()?.categories ?? [...CATEGORIES];
+    const next = Array.isArray(names) ? reorder(list, parent, names) : null;
+    if (next) tx.set(settingsRef(), { categories: next }, { merge: true });
+    return !!next;
+  });
+  if (!saved) {
+    revalidatePath("/", "layout");
+    return "Danh sách chuyên mục vừa thay đổi. Hãy sắp xếp lại.";
+  }
+  await done(me, `đã sắp xếp ${parent ? `chuyên mục con của ${parent}` : "chuyên mục"}`);
+  return null;
 }
 
 export async function manageThread(form: FormData) {
