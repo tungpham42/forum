@@ -28,7 +28,7 @@ export default async function ThreadList({ category: c }: { category?: string })
           <Link key={name} href={name === "Tất cả" ? "/" : `/${encodeURIComponent(name)}`} aria-current={(c ?? "Tất cả") === name ? "page" : undefined} className="chip">{name}</Link>
         ))}
       </nav>
-      {!docs.length && <p className="card p-8 text-center">Chưa có chủ đề nào. <Link href="/new" className="link">Tạo chủ đề đầu tiên</Link>.</p>}
+      {!docs.length && <p className="card p-8 text-center">Chưa có chủ đề nào. <Link href="/dang-bai" className="link">Tạo chủ đề đầu tiên</Link>.</p>}
       <ul className="threads">
         {docs.map((d) => {
           const t = d.data();

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { resolveReport } from "@/app/admin/actions";
+import { resolveReport } from "@/app/quan-tri/actions";
 import Confirm from "@/components/Confirm";
 import { db } from "@/lib/firebase-admin";
 import { requireStaff } from "@/lib/session";

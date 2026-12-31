@@ -7,12 +7,12 @@
 5. Chạy `npx firebase-tools login`, sau đó `npx firebase-tools deploy --only firestore --project YOUR_ID`
 6. `npm install && npm run dev`
 
-Trang quản trị: đặt `ADMIN_UIDS` là ID người dùng của bạn (Firebase console > Authentication), khởi động lại, rồi mở `/admin`. Quản trị viên có thể cấp vai trò điều hành viên hoặc quản trị viên cho người khác.
+Trang quản trị: đặt `ADMIN_UIDS` là ID người dùng của bạn (Firebase console > Authentication), khởi động lại, rồi mở `/quan-tri`. Quản trị viên có thể cấp vai trò điều hành viên hoặc quản trị viên cho người khác.
 
 Bài viết: thành viên thêm ảnh (JPG, PNG, WebP hoặc GIF, tối đa 5 MB) và video (MP4, WebM hoặc MOV, tối đa 40 MB) bằng nút Ảnh/Video của trình soạn thảo, hoặc bằng cách dán hay kéo thả. Tệp được tải lên Cloudinary.
 
-Nhận diện trang: tại `/admin/settings`, quản trị viên có thể đặt mô tả, favicon (PNG, 256×256 hoặc 512×512) và ảnh Open Graph (PNG hoặc JPG, 1200×630). Ảnh được tải lên Cloudinary; bấm “Lưu cài đặt” để áp dụng.
+Nhận diện trang: tại `/quan-tri/cai-dat`, quản trị viên có thể đặt mô tả, favicon (PNG, 256×256 hoặc 512×512) và ảnh Open Graph (PNG hoặc JPG, 1200×630). Ảnh được tải lên Cloudinary; bấm “Lưu cài đặt” để áp dụng.
 
-Giao diện: quản trị viên có thể đổi màu sắc, phông chữ, bố cục chủ đề, kiểu thẻ và biểu ngữ trang chủ tại `/admin/appearance`, có xem trước trực tiếp. Các phông chữ khác “Phông của thiết bị” được tải từ Google Fonts.
+Giao diện: quản trị viên có thể đổi màu sắc, phông chữ, bố cục chủ đề, kiểu thẻ và biểu ngữ trang chủ tại `/quan-tri/giao-dien`, có xem trước trực tiếp. Các phông chữ khác “Phông của thiết bị” được tải từ Google Fonts.
 
 Khi triển khai, đặt các biến tương tự trên máy chủ lưu trữ và thêm tên miền vào danh sách Authorized domains của Firebase Auth.

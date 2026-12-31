@@ -1,4 +1,4 @@
-import { manageCategory } from "@/app/admin/actions";
+import { manageCategory } from "@/app/quan-tri/actions";
 import Confirm from "@/components/Confirm";
 import { requireStaff } from "@/lib/session";
 import { getSettings } from "@/lib/settings";

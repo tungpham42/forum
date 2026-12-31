@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { manageThread } from "@/app/admin/actions";
+import { manageThread } from "@/app/quan-tri/actions";
 import Confirm from "@/components/Confirm";
 import { db } from "@/lib/firebase-admin";
 import { requireStaff } from "@/lib/session";
@@ -33,7 +33,7 @@ export default async function Threads({ searchParams }: { searchParams: Promise<
           </div>
         );
       })}
-      {docs.length === 30 && <Link href={`/admin/threads?before=${docs[29].data().lastActivityAt.toMillis()}`} className="chip mt-2">Chủ đề cũ hơn</Link>}
+      {docs.length === 30 && <Link href={`/quan-tri/chu-de?before=${docs[29].data().lastActivityAt.toMillis()}`} className="chip mt-2">Chủ đề cũ hơn</Link>}
     </>
   );
 }

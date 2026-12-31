@@ -1,8 +1,8 @@
-// Browser-side upload straight to Cloudinary, signed by /api/upload.
+// Browser-side upload straight to Cloudinary, signed by /api/tai-len.
 export type Media = { type: "image" | "video"; url: string };
 
 async function send(file: File, type: Media["type"]): Promise<string> {
-  const sign = await fetch("/api/upload", { method: "POST" });
+  const sign = await fetch("/api/tai-len", { method: "POST" });
   if (!sign.ok) throw new Error();
   const { params, signature, apiKey, cloudName } = await sign.json();
   const data = new FormData();

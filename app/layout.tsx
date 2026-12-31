@@ -55,19 +55,19 @@ export default async function Layout({
             </Link>
             <div className="ml-auto flex items-center gap-2">
               {user?.isStaff && (
-                <Link href="/admin" className="chip">
+                <Link href="/quan-tri" className="chip">
                   Quản trị
                 </Link>
               )}
               {user ? (
                 <>
                   <SignOut />
-                  <Link href="/new" className="btn">
+                  <Link href="/dang-bai" className="btn">
                     Chủ đề mới
                   </Link>
                 </>
               ) : (
-                <Link href="/login" className="btn">
+                <Link href="/dang-nhap" className="btn">
                   Đăng nhập
                 </Link>
               )}

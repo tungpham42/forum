@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
-import { saveTheme } from "@/app/admin/actions";
+import { saveTheme } from "@/app/quan-tri/actions";
 import ThreadCard from "@/components/ThreadCard";
 import { DEFAULT_THEME, fontHref, normalizeTheme, OPTIONS, PRESETS, themeProps, type Theme } from "@/lib/theme";
 

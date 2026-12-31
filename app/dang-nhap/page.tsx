@@ -44,7 +44,7 @@ export default function Login() {
     setError("");
     try {
       const user = await signIn();
-      const res = await fetch("/api/session", {
+      const res = await fetch("/api/phien-dang-nhap", {
         method: "POST",
         body: JSON.stringify({ idToken: await user.getIdToken(true) }),
       });

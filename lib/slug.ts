@@ -3,7 +3,7 @@ import type { DocumentReference, Transaction } from "firebase-admin/firestore";
 import { db } from "./firebase-admin";
 
 // Threads and categories live at the root, so neither may take an app route.
-export const RESERVED = ["Tất cả", "All", "admin", "api", "login", "new", "t", ".", ".."];
+export const RESERVED = ["Tất cả", "All", "quan-tri", "api", "dang-nhap", "dang-bai", "admin", "login", "new", "t", ".", ".."];
 
 export const slugRef = (slug: string) => db().collection("slugs").doc(slug);
 

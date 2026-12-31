@@ -1,5 +1,5 @@
 import type { UserRecord } from "firebase-admin/auth";
-import { manageUser } from "@/app/admin/actions";
+import { manageUser } from "@/app/quan-tri/actions";
 import Confirm from "@/components/Confirm";
 import { adminAuth, db } from "@/lib/firebase-admin";
 import { ROLES } from "@/lib/roles";
@@ -44,7 +44,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
           </div>
         );
       })}
-      {next && <a href={`/admin/users?page=${encodeURIComponent(next)}`} className="chip mt-2">Trang sau</a>}
+      {next && <a href={`/quan-tri/nguoi-dung?page=${encodeURIComponent(next)}`} className="chip mt-2">Trang sau</a>}
     </>
   );
 }

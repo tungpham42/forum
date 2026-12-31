@@ -80,7 +80,7 @@ export default async function Page({ params }: Props) {
       {!!replies.docs.length && <h2 className="mb-3 mt-7 text-xl font-bold">{t.replyCount} trả lời</h2>}
       {replies.docs.map((d) => <Post key={d.id} p={d.data()} onReport={user && user.uid !== d.data().authorId ? reportPost.bind(null, id, d.id) : undefined} onDelete={user?.isStaff || user?.uid === d.data().authorId ? deletePost.bind(null, id, d.id) : undefined} />)}
       <div className="mt-6">
-        {t.locked ? <p className="card p-4">Chủ đề này đã bị khóa.</p> : user ? <PostForm action={createReply.bind(null, id)} /> : <Link href="/login" className="btn">Đăng nhập để trả lời</Link>}
+        {t.locked ? <p className="card p-4">Chủ đề này đã bị khóa.</p> : user ? <PostForm action={createReply.bind(null, id)} /> : <Link href="/dang-nhap" className="btn">Đăng nhập để trả lời</Link>}
       </div>
     </>
   );

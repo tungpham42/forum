@@ -1,4 +1,4 @@
-import { saveSettings } from "@/app/admin/actions";
+import { saveSettings } from "@/app/quan-tri/actions";
 import ImageSetting from "@/components/ImageSetting";
 import { requireStaff } from "@/lib/session";
 import { getSettings } from "@/lib/settings";

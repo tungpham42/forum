@@ -7,7 +7,7 @@ export default function AdminNav({ links }: { links: string[][] }) {
   return (
     <nav aria-label="Quản trị" className="mb-6 flex flex-wrap gap-2">
       {links.map(([href, label]) => (
-        <Link key={label} href={`/admin${href}`} aria-current={path === `/admin${href}` ? "page" : undefined} className="chip">{label}</Link>
+        <Link key={label} href={`/quan-tri${href}`} aria-current={path === `/quan-tri${href}` ? "page" : undefined} className="chip">{label}</Link>
       ))}
     </nav>
   );
