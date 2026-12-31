@@ -4,7 +4,7 @@ import ThreadCard from "@/components/ThreadCard";
 import type { Query } from "firebase-admin/firestore";
 import { db } from "@/lib/firebase-admin";
 import { getSettings } from "@/lib/settings";
-import { threadPath } from "@/lib/slug";
+import { categoryPath, threadPath } from "@/lib/slug";
 
 export default async function ThreadList({ category: c }: { category?: string }) {
   let query: Query = db().collection("threads");
@@ -25,14 +25,14 @@ export default async function ThreadList({ category: c }: { category?: string })
         : <h1 className="sr-only">Chủ đề</h1>}
       <nav aria-label="Chuyên mục" className="mb-5 flex gap-2 overflow-x-auto p-1">
         {["Tất cả", ...categories].map((name) => (
-          <Link key={name} href={name === "Tất cả" ? "/" : `/${encodeURIComponent(name)}`} aria-current={(c ?? "Tất cả") === name ? "page" : undefined} className="chip">{name}</Link>
+          <Link key={name} href={name === "Tất cả" ? "/" : categoryPath(name)} aria-current={(c ?? "Tất cả") === name ? "page" : undefined} className="chip">{name}</Link>
         ))}
       </nav>
       {!docs.length && <p className="card p-8 text-center">Chưa có chủ đề nào. <Link href="/dang-bai" className="link">Tạo chủ đề đầu tiên</Link>.</p>}
       <ul className="threads">
         {docs.map((d) => {
           const t = d.data();
-          return <ThreadCard key={d.id} href={threadPath(d.id, t.slug)} thread={t as React.ComponentProps<typeof ThreadCard>["thread"]} />;
+          return <ThreadCard key={d.id} href={threadPath(d.id, t.slug, categories)} thread={t as React.ComponentProps<typeof ThreadCard>["thread"]} />;
         })}
       </ul>
     </>

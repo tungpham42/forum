@@ -10,7 +10,7 @@ import { hue, initial } from "@/lib/look";
 import { db } from "@/lib/firebase-admin";
 import { getUser } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
-import { claimSlug, slugRef, threadPath } from "@/lib/slug";
+import { categoryPath, categorySlug, claimSlug, isThreadSlug, slugRef, threadPath } from "@/lib/slug";
 
 export const dynamic = "force-dynamic";
 
@@ -43,17 +43,20 @@ type Props = { params: Promise<{ slug: string }> };
 const resolve = cache(async (param: string) => {
   const slug = decodeURIComponent(param);
   const { categories } = await getSettings();
-  if (categories.includes(slug)) return { category: slug };
+  const category = categories.find((c) => categorySlug(c) === slug);
+  if (category) return { category };
+  // old category links used the name itself
+  if (categories.includes(slug)) permanentRedirect(categoryPath(slug));
   if (slug.includes("/") || /^(\.\.?|__.*__)$/.test(slug)) notFound();
   const id: string = (await slugRef(slug).get()).data()?.threadId ?? slug;
   const ref = db().collection("threads").doc(id);
   const thread = await ref.get();
   const t = thread.data();
   if (!t) notFound();
-  if (t.slug !== slug) {
-    // threads posted before slugs existed get one on their first visit
-    const current = t.slug ?? (await claimSlug(ref, t.title, categories, (tx, s) => tx.update(ref, { slug: s })));
-    permanentRedirect(threadPath(id, current));
+  if (t.slug !== slug || !isThreadSlug(slug, categories)) {
+    // older threads with no slug, or an outdated one, get a new one on their first visit
+    const current = await claimSlug(ref, t.title, categories, (tx, s) => tx.update(ref, { slug: s }));
+    permanentRedirect(threadPath(id, current, categories));
   }
   return { id, ref, t };
 });
@@ -73,7 +76,7 @@ export default async function Page({ params }: Props) {
   return (
     <>
       <p className="mb-3 flex flex-wrap gap-2 text-sm">
-        <Link href={`/${encodeURIComponent(t.category)}`} className="tag" style={hue(t.category)}>{t.category}</Link>
+        <Link href={categoryPath(t.category)} className="tag" style={hue(t.category)}>{t.category}</Link>
         {t.locked && <span className="font-bold">Đã khóa</span>}
       </p>
       <h1 className="mb-5 text-3xl font-bold break-words sm:text-5xl">{t.title}</h1>

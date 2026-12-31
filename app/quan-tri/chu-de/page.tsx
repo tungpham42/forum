@@ -18,7 +18,7 @@ export default async function Threads({ searchParams }: { searchParams: Promise<
         const t = d.data();
         return (
           <div key={d.id} className="card mb-3 p-4">
-            <Link href={threadPath(d.id, t.slug)} className="font-semibold break-words hover:underline">{t.title}</Link>
+            <Link href={threadPath(d.id, t.slug, categories)} className="font-semibold break-words hover:underline">{t.title}</Link>
             <p className="muted text-sm">{t.authorName}, {t.replyCount} trả lời{t.pinned && ", đã ghim"}{t.locked && ", đã khóa"}</p>
             <form action={manageThread} className="mt-2 flex flex-wrap items-center gap-2 text-sm">
               <input type="hidden" name="id" value={d.id} />

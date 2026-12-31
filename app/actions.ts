@@ -41,7 +41,7 @@ export async function createThread(_: State, form: FormData): Promise<State> {
     ...post, title, slug, category, replyCount: 0, lastActivityAt: FieldValue.serverTimestamp(),
   }));
   revalidatePath("/");
-  redirect(threadPath(ref.id, slug));
+  redirect(threadPath(ref.id, slug, settings.categories));
 }
 
 export async function createReply(threadId: string, _: State, form: FormData): Promise<State> {

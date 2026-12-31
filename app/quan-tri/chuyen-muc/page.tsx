@@ -8,7 +8,7 @@ export default async function Categories() {
   const { categories } = await getSettings();
   return (
     <>
-      <p className="muted mb-3 text-sm">Chỉ xóa được chuyên mục trống. Hãy chuyển các chủ đề đi trước. Tên chuyên mục cũng là đường dẫn URL, nên không được chứa “/”, không được là Tất cả, All, admin, api, login, new hay t, và không được trùng đường dẫn của một chủ đề.</p>
+      <p className="muted mb-3 text-sm">Chỉ xóa được chuyên mục trống. Hãy chuyển các chủ đề đi trước. Đường dẫn URL được tạo từ tên chuyên mục, viết thường và không dấu (“Hỏi đáp” thành /hoi-dap). Tên không được chứa “/”, không được là Tất cả, All, admin, api, login, new hay t, và đường dẫn không được trùng với chuyên mục hoặc chủ đề khác.</p>
       {categories.map((c) => (
         <form key={c} action={manageCategory} className="card mb-2 flex flex-wrap items-center gap-2 p-3">
           <input type="hidden" name="name" value={c} />

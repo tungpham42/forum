@@ -5,7 +5,7 @@ import { adminAuth, db } from "@/lib/firebase-admin";
 import { isOwner, requireStaff } from "@/lib/session";
 import { getSettings, settingsRef } from "@/lib/settings";
 import { ROLES, type Role } from "@/lib/roles";
-import { RESERVED, slugRef } from "@/lib/slug";
+import { categorySlug, RESERVED, slugRef } from "@/lib/slug";
 import { normalizeTheme } from "@/lib/theme";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -47,10 +47,14 @@ export async function manageCategory(form: FormData) {
   const op = text(form, "op"), name = text(form, "name"), next = text(form, "next");
   const list = [...(await getSettings()).categories];
   const i = list.indexOf(name);
-  const free = (n: string) => n.length > 0 && n.length <= 30 && !RESERVED.includes(n) && !n.includes("/") && !list.includes(n);
+  // categories are reached by slug, so no two may share one (a rename may keep its own)
+  const others = list.filter((_, j) => op !== "rename" || j !== i).map(categorySlug);
+  const free = (n: string) => n.length > 0 && n.length <= 30 && !n.includes("/") && !list.includes(n)
+    && !RESERVED.map(categorySlug).includes(categorySlug(n)) && !others.includes(categorySlug(n));
   const inCategory = db().collection("threads").where("category", "==", name);
   // a new name must not take over an existing thread's URL
-  if ((op === "add" || op === "rename") && free(next) && (await slugRef(next).get()).exists) return;
+  const newUrl = op === "add" || (op === "rename" && categorySlug(next) !== categorySlug(name));
+  if (newUrl && free(next) && (await slugRef(categorySlug(next)).get()).exists) return;
   if (op === "add" && free(next)) list.push(next);
   else if (op === "up" && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
   else if (op === "rename" && i >= 0 && free(next)) {
