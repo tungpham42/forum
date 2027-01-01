@@ -7,7 +7,7 @@
 5. Chạy `npx firebase-tools login`, sau đó `npx firebase-tools deploy --only firestore --project YOUR_ID`
 6. `npm install && npm run dev`
 
-Đăng nhập: cư dân chỉ cần chọn số căn hộ (tòa A-D, tầng 1-18, căn 01-08, ví dụ `B605` hoặc `A1808`), chọn ngay khi đăng bài hoặc tại `/dang-nhap`. Không có mật khẩu, nên ai biết số căn hộ cũng đăng và xóa bài được dưới tên căn đó. Ban quản trị đăng nhập bằng Email/Password hoặc Google tại `/dang-nhap/quan-tri`; tài khoản không có vai trò bị từ chối. Để thêm người điều hành, để họ thử đăng nhập Google một lần (hoặc tạo tài khoản trong Firebase console), rồi đặt vai trò tại `/quan-tri/nguoi-dung`. Cấm một căn hộ đăng bài bằng cách tìm số căn hộ ở trang đó.
+Đăng nhập: cư dân chỉ cần chọn số căn hộ (tòa A-B, căn A1, A2, B3, B4, tầng 2-13, ví dụ `AA1-2` hoặc `BB4-13`), chọn ngay khi đăng bài hoặc tại `/dang-nhap`. Không có mật khẩu, nên ai biết số căn hộ cũng đăng và xóa bài được dưới tên căn đó. Ban quản trị đăng nhập bằng Email/Password hoặc Google tại `/dang-nhap/quan-tri`; tài khoản không có vai trò bị từ chối. Để thêm người điều hành, để họ thử đăng nhập Google một lần (hoặc tạo tài khoản trong Firebase console), rồi đặt vai trò tại `/quan-tri/nguoi-dung`. Cấm một căn hộ đăng bài bằng cách tìm số căn hộ ở trang đó.
 
 Trang quản trị: đặt `ADMIN_UIDS` là ID người dùng của bạn (Firebase console > Authentication), khởi động lại, rồi mở `/quan-tri`. Quản trị viên có thể cấp vai trò điều hành viên hoặc quản trị viên cho người khác.
 
