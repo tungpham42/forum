@@ -4,6 +4,7 @@ import { signInApartment } from "@/app/dang-nhap/actions";
 import ApartmentField from "@/components/ApartmentField";
 
 export default function ApartmentLogin() {
+  const [number, setNumber] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -21,8 +22,8 @@ export default function ApartmentLogin() {
       }
       setBusy(false);
     }}>
-      <label className="block font-bold">Số căn hộ<ApartmentField /></label>
-      <button disabled={busy} className="btn w-full">Đăng nhập</button>
+      <div className="font-bold">Số căn hộ<ApartmentField onChange={setNumber} /></div>
+      <button disabled={busy || !number} className="btn w-full">Đăng nhập</button>
       <p role="alert" className="chip-danger text-sm empty:hidden">{error}</p>
     </form>
   );

@@ -18,6 +18,7 @@ export default function PostForm({ action, categories, apartment }: Props) {
   const [uploading, setUploading] = useState(false);
   const [title, setTitle] = useState("");
   const [apartmentError, setApartmentError] = useState("");
+  const [number, setNumber] = useState(apartment ?? "");
   const ref = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -30,16 +31,16 @@ export default function PostForm({ action, categories, apartment }: Props) {
       const data = new FormData(e.currentTarget);
       startTransition(() => dispatch(data));
     }}>
-      {apartment !== undefined && <label className="block font-bold">
+      {apartment !== undefined && <div className="font-bold">
         Số căn hộ
-        {/* signs in as soon as the number is typed, because uploads need it before the post is sent */}
-        <ApartmentField defaultValue={apartment} onBlur={async (e) => {
-          const { value } = e.target;
-          setApartmentError(value ? (await signInApartment(value)) ?? "" : "");
+        {/* signs in as soon as the number is picked, because uploads need it before the post is sent */}
+        <ApartmentField defaultValue={apartment} onChange={async (value) => {
+          setNumber(value);
+          setApartmentError((await signInApartment(value)) ?? "");
         }} />
-        <span className="muted block text-sm font-normal">Nhập số căn hộ trước khi thêm ảnh, video hoặc tài liệu.</span>
+        <span className="muted block text-sm font-normal">Chọn số căn hộ trước khi thêm ảnh, video hoặc tài liệu.</span>
         <span role="alert" className="chip-danger block text-sm font-normal empty:hidden">{apartmentError}</span>
-      </label>}
+      </div>}
       {isThread && <>
         <label className="block font-bold">
           <span className="flex justify-between gap-2">Tiêu đề<span className="muted text-sm font-normal">{title.length}/120</span></span>
@@ -55,7 +56,7 @@ export default function PostForm({ action, categories, apartment }: Props) {
       <Editor onChange={setBody} onUploading={setUploading} resetKey={state.ok} />
       <input type="hidden" name="body" value={body} />
       <p role="alert" className="chip-danger text-sm empty:hidden">{state.error}</p>
-      <button disabled={pending || uploading || !body} className="btn w-full sm:w-auto">
+      <button disabled={pending || uploading || !body || (apartment !== undefined && !number)} className="btn w-full sm:w-auto">
         {uploading ? "Đang tải tệp lên" : pending ? "Đang đăng" : isThread ? "Đăng chủ đề" : "Gửi trả lời"}
       </button>
     </form>

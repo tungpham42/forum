@@ -1,7 +1,7 @@
 // Browser-side upload straight to Cloudinary, signed by /api/tai-len.
 import { documentKind, MAX_DOCUMENT_MB } from "@/lib/documents";
 
-const SIGN_IN_FIRST = "Hãy nhập số căn hộ hợp lệ trước khi tải tệp lên.";
+const SIGN_IN_FIRST = "Hãy chọn số căn hộ trước khi tải tệp lên.";
 
 export type Upload = { type: "image" | "video"; url: string } | { type: "document"; url: string; name: string };
 
